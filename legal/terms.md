@@ -140,6 +140,12 @@ The Service offers Christian encouragement, Scripture and study material. It doe
 - You are not paid for reviews, no review is required, and we may decline, hide or remove any review. Reviews reflect individual experiences, not promised results.
 - **Feedback.** Notes you send from "Tell Us How to Improve" are private to our team. If you share ideas or suggestions, we may use them to improve the Service without owing you anything for them.
 
+## 15A. Prayer requests and church giving
+
+- **Prayer requests.** Post only your own requests or ones you have permission to share. Do not include another person's private details (such as a full name with a diagnosis) without their permission. Do not use prayer requests to sell, recruit, raise money, or spread hate or false information. Leaders and our team may hide any request, and requests to all members appear only after our team approves them.
+- **Not for emergencies.** Prayer requests are not monitored around the clock and are not a crisis or emergency service. If you or someone else is in danger, call 911. For thoughts of suicide or self-harm, call or text 988 (Suicide & Crisis Lifeline).
+- **Church giving links.** A partner church may add a link to its own online giving page. Gifts made through that link go directly to the church under the church's and the giving service's own terms. Merch Corporation does not receive, hold or process those gifts, does not issue receipts for them, and is not responsible for how a church uses them. Questions about a gift, refunds or tax receipts go to the church. We review each link before members see it, but approval is not an endorsement of the church's finances.
+
 ## 16. Our content and intellectual property
 
 - The Service, the book *What Will You Give Today?*, the names Time4God Challenge and The 144(P) Plan, and all text, design, graphics and software are owned by Merch Corporation, C.P. Parker or our licensors and are protected by copyright, trademark and other laws.

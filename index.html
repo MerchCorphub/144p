@@ -176,6 +176,19 @@ html,body{width:100%;min-height:100%}
           <div style="display:flex;gap:8px;padding:0 16px"><button onClick="{{ tourGo }}" style="flex:1;border:none;border-radius:10px;min-height:42px;background:#F2C94C;color:#0B2257;font-size:15px;font-weight:700;cursor:pointer">Make my first deposit</button><button onClick="{{ hideTour }}" style="border:1px solid #6F8798;border-radius:10px;min-height:42px;padding:0 14px;background:transparent;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer">Got it</button></div>
         </div>
       </sc-if>
+      <sc-if value="{{ showPrayerCard }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FFFFFF;border:1px solid #E1E7EA;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:10px;align-items:center"><i class="icon-hand-heart" style="font-size:22px;color:#075D61"></i><div style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-size:16px;font-weight:700">Prayer</span><span style="font-size:13px;color:#6A7A84">{{ prayerCardSub }}</span></div><sc-if value="{{ prayerHasNew }}" hint-placeholder-val="{{ false }}"><span style="background:#C0392B;color:#FFFFFF;border-radius:999px;min-width:24px;height:24px;padding:0 7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{{ prayerNewCount }}</span></sc-if></div>
+          <div style="display:flex;gap:8px"><button onClick="{{ openPrayer }}" style="flex:1;border:none;border-radius:10px;min-height:44px;background:#075D61;color:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer">Pray for others</button><button onClick="{{ newPrayer }}" style="flex:1;border:1px solid #CBD5DA;border-radius:10px;min-height:44px;padding:0 14px;background:#FFFFFF;color:#173344;font-size:14px;font-weight:600;cursor:pointer">Ask for prayer</button></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ hasGiving }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FFF8E6;border:1px solid #F1D8A0;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center">
+          <i class="icon-heart-handshake" style="font-size:22px;color:#9A6B00"></i>
+          <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><span style="font-size:15px;font-weight:700">Give to {{ givingChurch }}</span><span style="font-size:13px;color:#6A5A30">{{ givingCause }}</span></div>
+          <a href="{{ givingUrl }}" target="_blank" rel="noopener" style="border-radius:10px;min-height:44px;padding:0 16px;background:#D9A62B;color:#0B2257;font-size:15px;font-weight:700;text-decoration:none;display:flex;align-items:center">Give</a>
+        </div>
+      </sc-if>
       <sc-if value="{{ showCheckin }}" hint-placeholder-val="{{ false }}">
         <div style="background:#FFFFFF;border:1px solid #F1D8A0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
           <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:700">{{ ciTitle }}</span><span style="font-size:13px;color:#6A7A84;display:flex;gap:6px;align-items:center"><i class="icon-lock"></i>Private. Only the time4god team sees this.</span></div>
@@ -844,6 +857,67 @@ html,body{width:100%;min-height:100%}
       <sc-if value="{{ hasSupport }}" hint-placeholder-val="{{ false }}"><a href="mailto:{{ supportEmail }}?subject=Question%20about%20the%20144(P)%20Plan%20app" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;background:#123C56;color:#FFFFFF;font-size:16px;font-weight:600;text-decoration:none"><i class="icon-mail"></i>Email us: {{ supportEmail }}</a></sc-if>
     </div>
   </sc-if>
+  <sc-if value="{{ isPrayer }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="16 Prayer" style="display:flex;flex-direction:column;gap:12px">
+      <button onClick="{{ newPrayer }}" style="border:none;border-radius:14px;min-height:52px;background:#123C56;color:#FFFFFF;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><i class="icon-plus"></i>Ask for prayer</button>
+      <div role="tablist" aria-label="Prayer requests" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px">
+        <sc-for list="{{ prTabs }}" as="t" hint-placeholder-count="4"><button role="tab" onClick="{{ t.pick }}" aria-selected="{{ t.on }}" style="flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid {{ t.border }};background:{{ t.bg }};color:{{ t.fg }};font-size:14px;font-weight:600;cursor:pointer">{{ t.label }}</button></sc-for>
+      </div>
+      <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="background:#FBEAE7;color:#8A2E22;border-radius:12px;padding:12px 14px;font-size:14px">{{ err }}</div></sc-if>
+      <sc-if value="{{ prLoading }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#6A7A84;padding:8px 0">Loading…</div></sc-if>
+      <sc-if value="{{ prEmpty }}" hint-placeholder-val="{{ false }}"><div style="background:#FFFFFF;border:1px solid #E1E7EA;border-radius:16px;padding:16px;font-size:15px;line-height:1.5;color:#3F5260">{{ prEmptyText }}</div></sc-if>
+      <sc-for list="{{ prItems }}" as="r" hint-placeholder-count="2">
+        <div style="background:#FFFFFF;border:1px solid {{ r.border }};border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <sc-if value="{{ r.urgent }}" hint-placeholder-val="{{ false }}"><span style="background:#C0392B;color:#FFFFFF;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700">URGENT</span></sc-if>
+            <sc-if value="{{ r.answered }}" hint-placeholder-val="{{ false }}"><span style="background:#E8F5F3;color:#075D61;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700">ANSWERED</span></sc-if>
+            <span style="font-size:14px;font-weight:700">{{ r.name }}</span><span style="font-size:13px;color:#6A7A84">· {{ r.when }} · {{ r.where }}</span>
+          </div>
+          <div style="font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word">{{ r.body }}</div>
+          <sc-if value="{{ r.hasPraise }}" hint-placeholder-val="{{ false }}"><div style="background:#F2FAF8;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45"><strong>Praise report:</strong> {{ r.praise }}</div></sc-if>
+          <sc-if value="{{ r.hasStatus }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:{{ r.statusColor }};font-weight:600">{{ r.statusText }}</div></sc-if>
+          <div style="font-size:13px;color:#6A7A84">{{ r.prayedText }}</div>
+          <sc-if value="{{ r.timing }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#123C56;color:#FFFFFF;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px"><i class="icon-timer" style="font-size:20px;color:#F2C94C"></i><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;flex:1">{{ r.clock }}</span><button onClick="{{ r.donePray }}" style="border:none;border-radius:10px;min-height:44px;padding:0 14px;background:#F2C94C;color:#0B2257;font-size:15px;font-weight:700;cursor:pointer">Done praying</button><button onClick="{{ r.cancelPray }}" aria-label="Cancel prayer timer" style="border:none;background:transparent;color:#DCE7ED;font-size:14px;cursor:pointer;min-height:44px">Cancel</button></div>
+          </sc-if>
+          <sc-if value="{{ r.canPray }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button onClick="{{ r.startPray }}" style="border:none;border-radius:10px;min-height:44px;padding:0 14px;background:#075D61;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px"><i class="icon-timer"></i>Pray now</button><button onClick="{{ r.quickPray }}" aria-pressed="{{ r.iPrayed }}" style="border:1px solid #CBD5DA;border-radius:10px;min-height:44px;padding:0 14px;background:#FFFFFF;color:#173344;font-size:14px;font-weight:600;cursor:pointer">{{ r.quickLabel }}</button><button onClick="{{ r.report }}" style="border:none;background:transparent;color:#6A7A84;font-size:13px;min-height:44px;cursor:pointer;margin-left:auto">Report</button></div>
+          </sc-if>
+          <sc-if value="{{ r.isMine }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ r.answering }}" hint-placeholder-val="{{ false }}">
+              <input value="{{ prPraise }}" onChange="{{ onPrPraise }}" maxlength="500" placeholder="Share how God answered (optional)" aria-label="Praise report" style="width:100%;border:1px solid #CBD5DA;border-radius:12px;padding:12px 14px;font-size:16px;background:#FFFFFF;color:#173344;outline:none">
+              <div style="display:flex;gap:8px"><button onClick="{{ r.saveAnswered }}" style="border:none;border-radius:10px;min-height:44px;padding:0 14px;background:#075D61;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer">Mark answered</button><button onClick="{{ r.cancelAnswer }}" style="border:1px solid #CBD5DA;border-radius:10px;min-height:44px;padding:0 14px;background:#FFFFFF;color:#173344;font-size:14px;font-weight:600;cursor:pointer">Cancel</button></div>
+            </sc-if>
+            <sc-if value="{{ r.mineActions }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;gap:8px;flex-wrap:wrap"><sc-if value="{{ r.canAnswer }}" hint-placeholder-val="{{ true }}"><button onClick="{{ r.answer }}" style="border:1px solid #CBD5DA;border-radius:10px;min-height:44px;padding:0 14px;background:#FFFFFF;color:#173344;font-size:14px;font-weight:600;cursor:pointer">God answered</button><button onClick="{{ r.extend }}" style="border:1px solid #CBD5DA;border-radius:10px;min-height:44px;padding:0 14px;background:#FFFFFF;color:#173344;font-size:14px;font-weight:600;cursor:pointer">Keep 30 more days</button></sc-if><button onClick="{{ r.remove }}" style="border:none;background:transparent;color:#B4432F;font-size:14px;font-weight:600;min-height:44px;cursor:pointer">Delete</button></div>
+            </sc-if>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPrayerNew }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="17 Ask for prayer" style="display:flex;flex-direction:column;gap:14px">
+      <label style="display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:700">What can we pray for?
+        <textarea value="{{ pnBody }}" onChange="{{ onPnBody }}" rows="6" style="border:1px solid #CBD5DA;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:400;line-height:1.45;background:#FFFFFF;color:#173344;resize:none;outline:none"></textarea>
+        <span style="font-size:12px;font-weight:400;color:#6A7A84;text-align:right">{{ pnCount }}/1000</span></label>
+      <sc-if value="{{ pnCrisis }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="background:#FFF4DC;border:1px solid #F1D8A0;border-radius:14px;padding:14px;font-size:15px;line-height:1.5;color:#173344"><strong>You matter, and you don’t have to carry this alone.</strong> If you’re thinking about hurting yourself or you aren’t safe, call or text <a href="tel:988" style="color:#075D61;font-weight:700">988</a> (Suicide &amp; Crisis Lifeline, 24/7). If you’re in danger right now, call <a href="tel:911" style="color:#075D61;font-weight:700">911</a>. You can still post your request below.</div>
+      </sc-if>
+      <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:15px;font-weight:700">Who should pray with you?</span>
+        <sc-for list="{{ pnAudOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="display:flex;align-items:flex-start;gap:10px;min-height:52px;padding:10px 14px;border-radius:12px;border:1px solid {{ o.border }};background:{{ o.bg }};color:#173344;cursor:pointer;text-align:left"><i class="{{ o.icon }}" style="color:#075D61;font-size:18px;margin-top:2px"></i><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ o.label }}</span><span style="font-size:13px;color:#6A7A84">{{ o.sub }}</span></span></button></sc-for>
+      </div>
+      <sc-if value="{{ pnIsAll }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ pnToggleAnon }}" role="checkbox" aria-checked="{{ pnAnon }}" style="display:flex;align-items:center;gap:10px;border:none;background:transparent;padding:4px 0;text-align:left;cursor:pointer;color:#173344;font-size:15px"><span style="flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #075D61;background:{{ pnAnonBg }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:14px">✓</span>Post as “A member” (hide my name)</button>
+      </sc-if>
+      <button onClick="{{ pnToggleUrgent }}" role="checkbox" aria-checked="{{ pnUrgent }}" style="display:flex;align-items:flex-start;gap:10px;border:none;background:transparent;padding:4px 0;text-align:left;cursor:pointer;color:#173344;font-size:15px;line-height:1.45"><span style="flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #C0392B;background:{{ pnUrgentBg }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:14px">✓</span><span><strong>Urgent</strong> · pins it to the top and emails {{ pnUrgentWho }} right away</span></button>
+      <div style="font-size:13px;color:#6A7A84;line-height:1.5">{{ pnNote }}</div>
+      <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="background:#FBEAE7;color:#8A2E22;border-radius:12px;padding:12px 14px;font-size:14px">{{ err }}</div></sc-if>
+      <button onClick="{{ pnSend }}" style="border:none;border-radius:14px;min-height:54px;background:#123C56;color:#FFFFFF;font-size:17px;font-weight:600;cursor:pointer">{{ pnSendLabel }}</button>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
     <div data-screen-label="14 Review" style="display:flex;flex-direction:column;gap:14px">
       <sc-if value="{{ rvThanks }}" hint-placeholder-val="{{ false }}">
@@ -1096,6 +1170,8 @@ const HELP = {
   notifications: ['Reminders', [H('Daily reminder:', 'a phone or computer notification at the time you pick, even when the app is closed. On iPhone, add the app to your Home Screen first.'), H('Email reminder:', 'the same reminder by email.'), H('Each reminder shows', 'yesterday’s minutes, your streak, this week’s chapter and how your challenge is going.'), H('Messages', 'from your church leaders arrive the same way.')]],
   privacy: ['Privacy and church view', [H('Your statement is yours.', 'Only you see your deposits, notes and balances.'), H('What leaders see:', 'your name, approval status, group, and minutes in challenges. Never your notes or reflections.')]],
   about: ['About The 144(P) Plan', [H('144 minutes a day', 'is a tithe of your time, 10% of each day, given to God.'), H('The plan', 'goes with the book What Will You Give Today? by C.P. Parker.')]],
+  prayer: ['Prayer requests', [H('Tabs:', 'see requests from your church, your group, people who asked you directly, and all members. Mine shows your own.'), H('Pray now:', 'starts a prayer timer. When you tap Done praying, the minutes are added to your Prayer deposits.'), H('I prayed:', 'lets the person know someone prayed. They see how many, never who.'), H('Report:', 'tells the time4god team about a request that doesn’t belong.')]],
+  prayerNew: ['Ask for prayer', [H('Group, church or sponsor:', 'shows right away to those people only.'), H('All members:', 'the time4god team approves it first. You can hide your name.'), H('Urgent:', 'pins it to the top and emails the prayer team or your church leaders.'), H('Closes after 30 days:', 'you can keep it open longer or mark it answered.')]],
   review: ['Rate and review', [H('Who sees it:', 'your review appears for everyone after the time4god team approves it, under your first name and last initial, or as “time4god member” if you choose.'), H('Never shown:', 'your email and your private check-in.'), H('Marketing:', 'only if you tick the box. You can ask us to stop using it at any time.'), H('Edits:', 'changing your review sends it back for approval.')]],
   feedback: ['Tell us how to improve', [H('Private:', 'only the time4god team reads these notes.'), H('Replies:', 'we may answer by email.')]],
   help: ['Help and support', [H('Questions?', 'Start with the ? at the top of any page. For anything else, contact the 144(P) Plan team here.')]],
@@ -1126,7 +1202,7 @@ class Component extends DCLogic {
     try { const st0 = new URLSearchParams(location.search).get('start'); if ((st0 === 'register' || st0 === 'signin') && this.state.screen === 'welcome') this.setState({ screen: st0, form: {} }); } catch (e) {}
     try { if (window.Cloud && Cloud.rpc) Cloud.rpc('public_pricing').then(p => this.setState({ pricing: p })).catch(() => {}); } catch (e) {}
     try { if (window.Cloud && Cloud.rpc) Cloud.rpc('public_reviews', { p_limit: 1 }).then(r => this.setState({ pubRating: r })).catch(() => {}); } catch (e) {}
-    try { if (location.hash === '#review' || location.hash === '#feedback') { this.pendingHash = location.hash.slice(1); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
+    try { if (['#review', '#feedback', '#prayer'].includes(location.hash)) { this.pendingHash = location.hash.slice(1); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
     try { if (window.Cloud && Cloud.rpc) Cloud.rpc('public_contact').then(c => this.setState({ supportEmail: (c && c.support_email) || '' })).catch(() => {}); } catch (e) {}
     this.onOnline = () => this.cloudRefresh(); window.addEventListener('online', this.onOnline);
     // Back navigation: coming back from another page (the book, challenges, study book page)
@@ -1142,7 +1218,7 @@ class Component extends DCLogic {
     // The phone's back gesture and the browser back button step back one screen inside the app
     this.onPop = () => { if (this.state.stack.length) this.back(); };
     window.addEventListener('popstate', this.onPop);
-    this.iv = setInterval(() => { const u = this.me(); if (!u) return; const t = this.state.db.timers[u.id]; if (t && t.running) this.forceUpdate(); this.checkReminder(u); if (u.cloud && document.visibilityState === 'visible' && Date.now() - (this.lastPull || 0) > 60000) { this.lastPull = Date.now(); this.cloudRefresh(); } }, 1000);
+    this.iv = setInterval(() => { const u = this.me(); if (!u) return; const t = this.state.db.timers[u.id]; if ((t && t.running) || this.state.prTimer) this.forceUpdate(); this.checkReminder(u); if (u.cloud && document.visibilityState === 'visible' && Date.now() - (this.lastPull || 0) > 60000) { this.lastPull = Date.now(); this.cloudRefresh(); } }, 1000);
     try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
     this.onStore = e => { if (e.key === KEY) this.setState({ db: loadDB() }); };
     window.addEventListener('storage', this.onStore);
@@ -1179,6 +1255,7 @@ class Component extends DCLogic {
       try { const f = await Cloud.rpc('my_family'); if (f) this.setState({ family: f }); } catch (e) {}
       try { const ph = await Cloud.rpc('my_phone'); this.setState({ phone: ph || '' }); } catch (e) {}
       try { if (localStorage.getItem('144p-news-optin') === '1') { await Cloud.rpc('set_my_news_email', { p_on: true }); localStorage.removeItem('144p-news-optin'); } } catch (e) {}
+      try { const [po, gv] = await Promise.all([Cloud.rpc('my_prayer_options'), Cloud.rpc('my_church_giving').catch(() => null)]); this.setState({ prOpts: po, giving: gv }); } catch (e) {}
       try { const rv = await Cloud.rpc('my_review_state'); this.setState({ rvState: rv }); if (rv && this.pendingHash) { const h = this.pendingHash; this.pendingHash = null; this.openReviewish(h); } } catch (e) {}
       try { const nw = await Cloud.rpc('my_news_email'); this.setState({ news: !!nw }); } catch (e) {}
       try { const [ms, ls] = await Promise.all([Cloud.rpc('my_season'), Cloud.rpc('list_seasons')]); this.setState({ mySeason: ms, seasonList: ls || [] }); } catch (e) {}
@@ -1201,8 +1278,16 @@ class Component extends DCLogic {
   me() { const db = this.state.db; return db.partners.find(p => p.id === db.session) || null; }
   commit(fn) { const prev = this.state.db, db = JSON.parse(JSON.stringify(prev)); fn(db); persist(db); this.setState({ db }); try { this.syncDiff(prev, db); } catch (e) {} return db; }
   audit(db, type, rt, rid, meta) { db.audit.push({ id: uid(), actor: db.session, type, recordType: rt, recordId: rid, at: Date.now(), meta: meta || null }); }
-  openReviewish(h) { if (h === 'feedback') return this.go('feedback', { fb: '' });
+  openReviewish(h) { if (h === 'feedback') return this.go('feedback', { fb: '' }); if (h === 'prayer') return this.openPrayer();
     this.go('review', { rvd: null, rvDone: false }); }
+  openPrayer(tab) { const o = this.state.prOpts || {}; const t = tab || (o.sent_to_me ? 'sponsor' : o.church ? 'church' : 'all'); this.go('prayer', { prTab: t, prList: null, prAnswer: null }); this.loadPrayer(t); }
+  async loadPrayer(t) { this.setState({ prTab: t, prList: null, prLoadErr: '' }); try { const L = await Cloud.rpc('prayer_feed', { p_tab: t }); if (this.state.prTab === t) this.setState({ prList: L || [] }); Cloud.rpc('my_prayer_options').then(po => this.setState({ prOpts: po })).catch(() => {}); } catch (e) { this.setState({ prList: [], err: (e && e.message) || 'Could not load prayer requests.' }); } }
+  async prayed(id, minutes) { try { const r = await Cloud.rpc('prayer_prayed', { p_request: id, p_minutes: minutes || 0 }); this.setState(st => ({ prList: (st.prList || []).map(x => x.id === id ? { ...x, prayed: r.prayed, i_prayed: true } : x) })); return true; } catch (e) { this.fail((e && e.message) || 'Could not save that.'); return false; } }
+  async donePray(id) { const t = this.state.prTimer; if (!t || t.id !== id) return; const u = this.me(); const mins = Math.max(1, Math.round((Date.now() - t.start) / 60000)); this.setState({ prTimer: null });
+    if (!(await this.prayed(id, mins))) return;
+    const now = new Date(), hh = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    this.commit(db => { const x = { ...mkDep(u.id, ymd(new Date()), 'praying', mins, hh, 'Prayed for a prayer request'), source: 'timer', createdAt: Date.now(), clientKey: 'pr-' + id + '-' + Date.now() }; db.deposits.push(x); this.audit(db, 'deposit.created', 'deposit', x.id); });
+    this.flash(mins + ' min of Prayer deposited. Thank you for praying.'); }
   rvLater(kind) { const u = this.me(); try { localStorage.setItem('t4g-rv-later-' + kind + '-' + (u && u.id), String(Date.now())); } catch (e) {} this.forceUpdate(); }
   rvSnoozed(kind) { const u = this.me(); try { const t = Number(localStorage.getItem('t4g-rv-later-' + kind + '-' + (u && u.id)) || 0); return Date.now() - t < 7 * 864e5; } catch (e) { return false; } }
   flash(m) { this.setState({ toast: m }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 2800); }
@@ -1447,7 +1532,7 @@ class Component extends DCLogic {
     const reflKey = `${u.id}|${wStart(curWeek)}`, refl = db.reflections[reflKey] || db.reflections[`${u.id}|${wStart(curWeek - 1)}`];
 
     // ---- header / nav ----
-    const titles = { statement: s.period === 'week' ? 'Weekly Statement' : s.period === 'month' ? 'Monthly Statement' : 'Year-to-Date Statement', deposit: s.dep && s.dep.editId ? 'Edit Deposit' : 'Make a Deposit', history: 'Deposit History', detail: 'Deposit Details', journey: 'From Starter to Standard', milestones: 'Progress & Milestones', balance: 'My Balance', redeem: 'Redemption Options', redeemDetail: 'Redemption Detail', redemptions: 'My Redemptions', notes: 'My Notes', more: 'More', account: 'My Account', plan: 'My Giving Plan', notifications: 'Notifications', privacy: 'Privacy & Church View', about: 'About The 144(P) Plan', help: 'Help & Support', install: 'Install the App', review: 'Rate & Review', feedback: 'Tell Us How to Improve' };
+    const titles = { statement: s.period === 'week' ? 'Weekly Statement' : s.period === 'month' ? 'Monthly Statement' : 'Year-to-Date Statement', deposit: s.dep && s.dep.editId ? 'Edit Deposit' : 'Make a Deposit', history: 'Deposit History', detail: 'Deposit Details', journey: 'From Starter to Standard', milestones: 'Progress & Milestones', balance: 'My Balance', redeem: 'Redemption Options', redeemDetail: 'Redemption Detail', redemptions: 'My Redemptions', notes: 'My Notes', more: 'More', account: 'My Account', plan: 'My Giving Plan', notifications: 'Notifications', privacy: 'Privacy & Church View', about: 'About The 144(P) Plan', help: 'Help & Support', install: 'Install the App', review: 'Rate & Review', feedback: 'Tell Us How to Improve', prayer: 'Prayer Requests', prayerNew: 'Ask for Prayer' };
     const navMap = { home: 'home', statement: 'statement', notes: 'statement', deposit: 'deposit', balance: 'balance', redeem: 'balance', redeemDetail: 'balance', redemptions: 'balance' };
     const activeNav = navMap[scr] || 'more';
     const navItems = [['home', 'Home', 'icon-house'], ['deposit', 'Deposit', 'icon-circle-plus'], ['statement', 'Statement', 'icon-file-text'], ['balance', 'Redeem', 'icon-gift'], ['more', 'More', 'icon-ellipsis']].map(([k, label, icon]) => ({
@@ -1546,7 +1631,7 @@ class Component extends DCLogic {
       isHome: scr === 'home', isDeposit: scr === 'deposit', isStatement: scr === 'statement', isHistory: scr === 'history', isDetail: scr === 'detail',
       isJourney: scr === 'journey', isMilestones: scr === 'milestones', isBalance: scr === 'balance', isRedeem: scr === 'redeem', isRedeemDetail: scr === 'redeemDetail',
       isRedemptions: scr === 'redemptions', isNotes: scr === 'notes', isMore: scr === 'more', isAccount: scr === 'account', isPlan: scr === 'plan',
-      isNotifications: scr === 'notifications', isPrivacy: scr === 'privacy', isAbout: scr === 'about', isHelp: scr === 'help', isReview: scr === 'review', isFeedback: scr === 'feedback',
+      isNotifications: scr === 'notifications', isPrivacy: scr === 'privacy', isAbout: scr === 'about', isHelp: scr === 'help', isReview: scr === 'review', isPrayer: scr === 'prayer', isPrayerNew: scr === 'prayerNew', isFeedback: scr === 'feedback',
       hdrHome: scr === 'home', hdrInner: scr !== 'home', hdrTitle: titles[scr] || '',
       openHelp: () => this.setState({ help: scr === 'balance' ? 'balance_screen' : HELP[scr] ? scr : 'home' }),
       helpWeek: () => this.setState({ help: 'week' }), helpBalance: () => this.setState({ help: 'balance' }),
@@ -1664,9 +1749,60 @@ class Component extends DCLogic {
         { title: 'My records', items: [['My Statements', 'icon-file-text', () => this.go('statement', { stWeek: null })], ['Deposit History', 'icon-history', () => this.go('history')], ['My Notes', 'icon-notebook-pen', () => openNotes(curWeek)], ['My Balance', 'icon-infinity', () => this.go('balance')], ['My Redemptions', 'icon-coins', () => this.go('redemptions')], ['Progress & Milestones', 'icon-flag', () => this.go('milestones')], ['Starter to Standard', 'icon-map', () => this.go('journey')]] },
         { title: 'The Book', items: [['Get the Study Book', 'icon-tag', () => this.leave('access.html')], ['Read the Book', 'icon-book-open', () => this.leave('read.html')], ['Bookstore', 'icon-shopping-bag', () => this.leave('bookstore.html')], ['Join My Church', 'icon-church', () => this.go('account', { acct: null })], ['Time4God Challenge', 'icon-flag', () => this.leave('challenges.html')], ['Leader Console', 'icon-users', () => this.leave('leader.html')]] },
         { title: 'About', items: [['Privacy & Church View', 'icon-shield-check', () => this.go('privacy')], ['About The 144(P) Plan', 'icon-info', () => this.go('about')], ['How the App Works', 'icon-sprout', () => { try { localStorage.removeItem(TOUR_KEY); } catch (e) {} this.setState({ tourHidden: false }); this.tab('home'); }], ['Help & Support', 'icon-circle-help', () => this.go('help')], ['Install the App', 'icon-download', () => this.go('install')]] },
+        ...(u.cloud ? [{ title: 'Prayer & Giving', items: [['Prayer Requests' + (s.prOpts && s.prOpts.new_count ? ' (' + s.prOpts.new_count + ' new)' : ''), 'icon-hand-heart', () => this.openPrayer()], ['Ask for Prayer', 'icon-message-circle-heart', () => this.go('prayerNew', { pn: { body: '' } })], ...(s.giving && s.giving.url ? [['Give to ' + s.giving.church, 'icon-heart-handshake', () => window.open(s.giving.url, '_blank', 'noopener')]] : [])] }] : []),
         { title: 'Feedback', items: [['Member Reviews', 'icon-star', () => this.leave('reviews.html')], ...(u.cloud && s.rvState && (s.rvState.review_open || s.rvState.review) ? [[s.rvState.review ? 'My Review' : 'Write a Review', 'icon-message-square-heart', () => this.openReviewish('review')]] : []), ['Tell Us How to Improve', 'icon-lightbulb', () => this.go('feedback', { fb: s.fb || '' })]] },
       ].map(g => ({ title: g.title, items: g.items.map(([label, icon, open]) => ({ label, icon, open })) })),
       openAccount: () => this.go('account', { acct: null }), signOut: () => this.signOut(),
+      // ---- prayer requests and church giving ----
+      ...(() => {
+        const O = u.cloud ? (s.prOpts || null) : null, G = u.cloud ? s.giving : null, P = s.pn || {};
+        const ago = t => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000)); return m < 60 ? (m || 1) + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
+        const whereOf = r => r.audience === 'all' ? 'All members' : r.audience === 'sponsor' ? 'Sent to you' + (r.mine ? 'r sponsor' : '') : r.audience === 'group' ? (r.group || 'Group') : (r.church || 'Church');
+        const tabs = [...(O && O.sent_to_me ? [['sponsor', 'Sent to me']] : []), ...(O && O.church ? [['church', 'My church']] : []), ...(O && O.group ? [['group', 'My group']] : []), ['all', 'All members'], ['mine', 'Mine']];
+        const tm = s.prTimer, L = s.prList;
+        const audOpts = [...(O && O.group ? [['group', 'My group', O.group + ' · shows right away', 'icon-users']] : []), ...(O && O.church ? [['church', 'My church', O.church + ' · shows right away', 'icon-church']] : []),
+          ...(O && O.sponsor ? [['sponsor', 'My sponsor', O.sponsor + ' · only they see it', 'icon-user-round']] : []), ...(O && !O.teen ? [['all', 'All members', 'The time4god team approves it first', 'icon-globe']] : [])];
+        const aud = P.aud && audOpts.some(o => o[0] === P.aud) ? P.aud : (audOpts[0] || [null])[0];
+        const setP = x => this.setState(st => ({ pn: { ...(st.pn || {}), ...x } }));
+        const crisis = /\b(suicid\w*|kill (myself|me)|end (my|it all)|self[- ]?harm|hurt(ing)? myself|cut(ting)? myself|don'?t want to (live|be here)|no reason to live|overdose)\b/i.test(P.body || '');
+        return {
+          showPrayerCard: !!O && scr === 'home', prayerHasNew: !!(O && O.new_count), prayerNewCount: O ? (O.new_count > 99 ? '99+' : O.new_count) : 0,
+          prayerCardSub: O && O.new_count ? O.new_count + ' new request' + (O.new_count == 1 ? '' : 's') + ' to pray for' : 'Pray for others and ask them to pray for you',
+          openPrayer: () => this.openPrayer(), newPrayer: () => this.go('prayerNew', { pn: { body: '', aud: null, anon: false, urgent: false } }),
+          hasGiving: !!(G && G.url) && scr === 'home', givingChurch: G ? G.church : '', givingCause: G ? (G.cause || 'Support your church') : '', givingUrl: G ? G.url : '#',
+          prTabs: tabs.map(([k, label]) => { const on = s.prTab === k; return { label, on: on ? 'true' : 'false', border: on ? '#123C56' : '#CBD5DA', bg: on ? '#123C56' : '#FFFFFF', fg: on ? '#FFFFFF' : '#173344', pick: () => { if (!on) this.loadPrayer(k); } }; }),
+          prLoading: scr === 'prayer' && !L, prEmpty: !!L && !L.length,
+          prEmptyText: { mine: 'You haven’t asked for prayer yet. Tap “Ask for prayer” to share a request.', church: 'No prayer requests from your church right now.', group: 'No prayer requests from your group right now.', sponsor: 'Nobody has sent you a request right now.', all: 'No requests from all members right now.' }[s.prTab] || '',
+          prPraise: s.prPraise || '', onPrPraise: e => this.setState({ prPraise: e.target.value.slice(0, 500) }),
+          prItems: (L || []).map(r => {
+            const timing = !!tm && tm.id === r.id, el = timing ? Math.floor((Date.now() - tm.start) / 1000) : 0;
+            const st = r.mine && r.status !== 'live' ? (r.status === 'pending' ? ['Waiting for approval from the time4god team', '#9A6B00'] : ['Hidden by a leader. Only you can see it.', '#B4432F']) : null;
+            const act = (a, extra) => async () => { try { await Cloud.rpc('prayer_update', { p_request: r.id, p_action: a, p_praise: extra || null }); this.setState({ prAnswer: null, prPraise: '' }); this.loadPrayer(s.prTab); this.flash(a === 'answered' ? 'Praise God! Marked as answered.' : a === 'extend' ? 'It stays up for 30 more days.' : 'Request deleted.'); } catch (e) { this.fail((e && e.message) || 'Could not save that.'); } };
+            return { body: r.body, name: r.mine ? 'You' : r.name, when: ago(r.created_at), where: whereOf(r), urgent: !!r.urgent, answered: !!r.answered,
+              border: r.urgent ? '#E8A39A' : '#E1E7EA', hasPraise: !!r.praise, praise: r.praise || '',
+              hasStatus: !!st, statusText: st ? st[0] : '', statusColor: st ? st[1] : '#6A7A84',
+              prayedText: r.prayed ? r.prayed + (r.prayed == 1 ? ' person' : ' people') + ' prayed' + (r.mine ? ' for you' : '') : (r.mine ? 'No one has prayed yet' : 'Be the first to pray'),
+              timing, clock: Math.floor(el / 60) + ':' + String(el % 60).padStart(2, '0'),
+              canPray: !r.mine && !timing && r.status === 'live', iPrayed: r.i_prayed ? 'true' : 'false', quickLabel: r.i_prayed ? '🙏 Prayed' : '🙏 I prayed',
+              startPray: () => this.setState({ prTimer: { id: r.id, start: Date.now() } }), cancelPray: () => this.setState({ prTimer: null }), donePray: () => this.donePray(r.id),
+              quickPray: async () => { if (await this.prayed(r.id, 0)) this.flash('Thank you for praying.'); },
+              report: () => this.ask('Report this request?', 'The time4god team will take a look. The person won’t know who reported it.', 'Report', async () => { try { await Cloud.rpc('prayer_report', { p_request: r.id, p_reason: null }); this.flash('Thanks. The team will take a look.'); } catch (e) { this.fail((e && e.message) || 'Could not send that.'); } }),
+              isMine: !!r.mine, answering: s.prAnswer === r.id, mineActions: s.prAnswer !== r.id, canAnswer: !r.answered && r.status !== 'hidden',
+              answer: () => this.setState({ prAnswer: r.id, prPraise: '' }), cancelAnswer: () => this.setState({ prAnswer: null }), saveAnswered: () => act('answered', (s.prPraise || '').trim())(),
+              extend: act('extend'), remove: () => this.ask('Delete this request?', 'It will be removed for everyone.', 'Delete', act('delete'), true) };
+          }),
+          pnBody: P.body || '', pnCount: (P.body || '').length, onPnBody: e => setP({ body: e.target.value.slice(0, 1000) }), pnCrisis: crisis,
+          pnAudOpts: audOpts.map(([k, label, sub, icon]) => { const on = aud === k; return { label, sub, icon, on: on ? 'true' : 'false', border: on ? '#075D61' : '#CBD5DA', bg: on ? '#F2FAF8' : '#FFFFFF', pick: () => setP({ aud: k }) }; }),
+          pnIsAll: aud === 'all', pnAnon: P.anon ? 'true' : 'false', pnAnonBg: P.anon ? '#075D61' : '#FFFFFF', pnToggleAnon: () => setP({ anon: !P.anon }),
+          pnUrgent: P.urgent ? 'true' : 'false', pnUrgentBg: P.urgent ? '#C0392B' : '#FFFFFF', pnToggleUrgent: () => setP({ urgent: !P.urgent }),
+          pnUrgentWho: aud === 'all' ? 'the time4god prayer team' : aud === 'sponsor' ? 'no one (your sponsor sees it first in their list)' : 'your church leaders',
+          pnNote: aud === 'all' ? 'The time4god team reads every all-members request before it appears. Your email is never shown.' : 'Leaders can remove requests that don’t belong. Requests close after 30 days; you can keep them open longer.',
+          pnSendLabel: aud === 'all' ? 'Send for approval' : 'Share my request',
+          pnSend: async () => { const b = (P.body || '').trim(); if (!b) return this.fail('Write your prayer request first.'); if (!aud) return this.fail('Choose who should pray with you.');
+            try { await Cloud.rpc('post_prayer', { p_body: b, p_audience: aud, p_urgent: !!P.urgent, p_anonymous: aud === 'all' && !!P.anon }); const fromList = (s.stack || []).slice(-1)[0] === 'prayer'; this.setState({ pn: null }); this.back(); if (fromList) this.loadPrayer('mine'); else this.openPrayer('mine');
+              this.flash(aud === 'all' ? 'Sent. It appears after the team approves it.' : 'Shared. People are praying with you.'); } catch (e) { this.fail((e && e.message) || 'Could not share your request.'); } },
+        };
+      })(),
       // ---- ratings, reviews and feedback ----
       ...(() => {
         const R = u.cloud ? s.rvState : null, D = s.rvd || {};
