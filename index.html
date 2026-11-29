@@ -1226,7 +1226,14 @@ class Component extends DCLogic {
     window.addEventListener('resize', this.onResize); window.addEventListener('orientationchange', this.onResize);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', this.onResize);
     // timers are timestamp-based; refresh the display (and re-read storage) when the app returns from background
-    this.onVis = () => { if (document.visibilityState === 'visible') { this.setState({ db: loadDB() }); this.lastPull = Date.now(); this.cloudRefresh(); } };
+    // A phone can keep the app open in the background for days. When it comes back, check whether a newer
+    // version was published (the service worker's cache name changes with every release) and reload into it.
+    const swVer = async () => { try { const t = await (await fetch('sw.js?check=' + Date.now(), { cache: 'no-store' })).text(); const m = /const CACHE = '([^']+)'/.exec(t); return m ? m[1] : null; } catch (e) { return null; } };
+    swVer().then(v => { this.appVer = v; });
+    this.checkUpdate = async () => { if (Date.now() - (this.verAt || 0) < 60000) return; this.verAt = Date.now(); const v = await swVer();
+      if (v && this.appVer && v !== this.appVer) { const safe = ['home', 'statement', 'redeem', 'more', 'prayer', 'help', 'welcome'].includes(this.state.screen) && !(this.state.db.timers[(this.me() || {}).id] || {}).running;
+        if (safe) { try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); } } };
+    this.onVis = () => { if (document.visibilityState === 'visible') { this.setState({ db: loadDB() }); this.lastPull = Date.now(); this.cloudRefresh(); this.checkUpdate(); } };
     document.addEventListener('visibilitychange', this.onVis); window.addEventListener('pageshow', this.onVis);
     this.onBip = e => { e.preventDefault(); this.setState({ installEvt: e }); };
     window.addEventListener('beforeinstallprompt', this.onBip);
