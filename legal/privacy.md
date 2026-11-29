@@ -19,6 +19,7 @@ This Privacy Policy explains how **Merch Corporation** ("we," "us" or "our") col
 - **Book keys:** the key you enter and the answer to the book check question.
 - **Invitations:** when you or an administrator invite someone (for example, a guest seat, trial pass or family teen account), the name, email address and note entered for that person.
 - **Family links:** which parent account a teen account is linked to, and when it was linked.
+- **Prayer requests:** what you write, who you share it with (your group, church, sponsor or all members), whether you marked it urgent or hid your name, when you mark it answered and any praise report, which requests you prayed for and for how long, and reports you send about a request.
 - **Ratings, reviews and feedback:** your private Week 6 check-in (stars and an optional comment), any review you write after Week 12 (stars, your answers, the name choice you pick and whether you allow marketing use), which reviews you mark helpful, and notes you send from "Tell Us How to Improve."
 - **Support:** what you tell us when you contact us.
 
@@ -56,7 +57,17 @@ Belonging to a church, taking part in a faith study or recording time spent in p
 - **Your phone number** is never shown to other members. A member who already knows your number can enter it to send you a challenge; we only tell them whether it reached a member, never who. We do not send text messages to it.
 - **Platform administrators** at Merch Corporation can see account, membership, purchase and invoice information to run the Service and help you.
 
-## 5A. Reviews, check-ins and feedback
+## 5A. Prayer requests
+
+- **Prayer requests can include sensitive information,** such as health, family or faith matters. Share only what you are comfortable with others reading. By posting, you agree that we may process what you write to show it to the people you choose.
+- **Who sees a request:** only the audience you pick. *My group* and *My church* show right away to approved members and leaders of that group or church. *My sponsor* shows only to the person who gave you access (the parent on a family teen account, or the member who gave your guest seat). *All members* shows to signed-in members after our team approves it, with your name or as "A member" if you choose. Requests are never shown on public web pages.
+- **Urgent requests** are emailed to the leaders of your church (for group or church requests) or to our team (for all-members requests), including the text of the request.
+- **Leaders and our team** can read and hide requests in their church; our team can read and hide any request. People see how many prayed, never who.
+- **Prayer time:** when you use "Pray now," the minutes are added to your own Prayer deposits.
+- **Your control:** you can mark a request answered, keep it open longer or delete it at any time. Requests close after 30 days. Deleting your account deletes your requests.
+- **Teens** cannot post to all members.
+
+## 5B. Reviews, check-ins and feedback
 
 - **Reviews are public only if you write one,** and only after our team approves it. They appear on time4god.app pages such as the welcome screen, the study book page, the leaders page and the member reviews page.
 - **Your name** shows as your first name and last initial, or as "time4god member" if you choose. Your email address is never shown. Reviews from family teen accounts always show as "time4god member."
