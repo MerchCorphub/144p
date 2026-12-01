@@ -19,6 +19,7 @@ This Privacy Policy explains how **Merch Corporation** ("we," "us" or "our") col
 - **Book keys:** the key you enter and the answer to the book check question.
 - **Invitations:** when you or an administrator invite someone (for example, a guest seat, trial pass or family teen account), the name, email address and note entered for that person.
 - **Family links:** which parent account a teen account is linked to, and when it was linked.
+- **Speaker talks:** which talks you open and how many minutes you listen (these minutes are also added to your Listening deposits). For leaders who add talks: the recording or link, speaker name, photo and bio, and the signed speaker release you upload, which only you and our team can open.
 - **Prayer requests:** what you write, who you share it with (your group, church, sponsor or all members), whether you marked it urgent or hid your name, when you mark it answered and any praise report, which requests you prayed for and for how long, and reports you send about a request.
 - **Ratings, reviews and feedback:** your private Week 6 check-in (stars and an optional comment), any review you write after Week 12 (stars, your answers, the name choice you pick and whether you allow marketing use), which reviews you mark helpful, and notes you send from "Tell Us How to Improve."
 - **Support:** what you tell us when you contact us.

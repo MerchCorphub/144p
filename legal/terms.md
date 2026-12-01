@@ -140,6 +140,13 @@ The Service offers Christian encouragement, Scripture and study material. It doe
 - You are not paid for reviews, no review is required, and we may decline, hide or remove any review. Reviews reflect individual experiences, not promised results.
 - **Feedback.** Notes you send from "Tell Us How to Improve" are private to our team. If you share ideas or suggestions, we may use them to improve the Service without owing you anything for them.
 
+## 15B. Speaker talks
+
+- Church leaders and our team may add recorded talks. Whoever adds a talk confirms they have the right to share it, including any music or other material in it, and must upload a release signed by the speaker. Talks appear only after our team approves them.
+- Talks added for everyone may be free or for paid members only. Church and group talks are for paid members of that church or group.
+- Talks reflect the views of the speaker, not necessarily Merch Corporation. Linked talks play on outside services (such as YouTube) under those services' own terms.
+- A speaker can ask us to take a talk down at any time by emailing {{support_email}}; we remove it within 14 days.
+
 ## 15A. Prayer requests and church giving
 
 - **Prayer requests.** Post only your own requests or ones you have permission to share. Do not include another person's private details (such as a full name with a diagnosis) without their permission. Do not use prayer requests to sell, recruit, raise money, or spread hate or false information. Leaders and our team may hide any request, and requests to all members appear only after our team approves them.

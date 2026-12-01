@@ -141,8 +141,8 @@ table.mini td{padding:3px 12px 3px 0}
   async function run(fn, okMsg) { try { await fn(); if (okMsg) flash(okMsg); } catch (e) { flash(errMsg(e), true); } render(); }
 
   // ---------- tabs ----------
-  const TABS = () => [['approvals', 'Approvals'], ['groups', 'Groups'], ['messages', 'Messages'], ['prayer', 'Prayer & Giving'],
-    ...(st.admin ? [['dash', 'Dashboard'], ['members', 'All members'], ['nochurch', 'No church'], ['prices', 'Prices'], ['licenses', 'Licenses'], ['churches', 'Churches'], ['season', 'Seasons'], ['book', 'Book'], ['store', 'Bookstore'], ['keys', 'Book keys'], ['challenges', 'Challenges'], ['payments', 'Payments'], ['news', 'Announcements'], ['prayeradmin', 'Prayer approvals'], ['reviews', 'Reviews'], ['settings', 'Settings'], ...(st.owner ? [['roles', 'Roles']] : [])]
+  const TABS = () => [['approvals', 'Approvals'], ['groups', 'Groups'], ['messages', 'Messages'], ['prayer', 'Prayer & Giving'], ['speakers', 'Speakers'],
+    ...(st.admin ? [['dash', 'Dashboard'], ['members', 'All members'], ['nochurch', 'No church'], ['prices', 'Prices'], ['licenses', 'Licenses'], ['churches', 'Churches'], ['season', 'Seasons'], ['book', 'Book'], ['store', 'Bookstore'], ['keys', 'Book keys'], ['challenges', 'Challenges'], ['payments', 'Payments'], ['news', 'Announcements'], ['prayeradmin', 'Prayer approvals'], ['speakersadmin', 'Featured speakers'], ['reviews', 'Reviews'], ['settings', 'Settings'], ...(st.owner ? [['roles', 'Roles']] : [])]
       : st.am ? [['amdash', 'My churches'], ['churches', 'Churches'], ['licenses', 'Licenses']] : [])];
   function renderNav() {
     $('nav').hidden = false;
@@ -151,7 +151,7 @@ table.mini td{padding:3px 12px 3px 0}
     const T = TABS();
     if (st.admin || st.am) {
       // Admin Panel: admin sections first, then the church tools
-      const mine = ['approvals', 'groups', 'messages', 'prayer'];
+      const mine = ['approvals', 'groups', 'messages', 'prayer', 'speakers'];
       $('tabs').innerHTML = `<div class="grp">${st.admin ? 'Admin' : 'Account manager'}</div>${T.filter(x => !mine.includes(x[0])).map(btn).join('')}<div class="grp">Church tools</div>${T.filter(x => mine.includes(x[0])).map(btn).join('')}`;
     } else $('tabs').innerHTML = T.map(btn).join('');
     $('tabs').querySelectorAll('[data-tab]').forEach(b => b.onclick = async () => { st.tab = b.dataset.tab; st.msg = st.err = ''; await loadTab(); });
@@ -1243,6 +1243,104 @@ ${trialForm()}
     $app.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => { const ok = b.dataset.a === '1'; const note = ok ? null : prompt('Optional note for the church (why it wasn’t approved):', '');
       if (!ok && note === null) return; run(async () => { await Cloud.rpc('admin_set_giving', { p_church: b.dataset.gv, p_approve: ok, p_note: note }); await loadTab(true); }, ok ? 'Giving link approved. Members can see it now.' : 'Giving link turned down.'); });
   };
+  // ---------- featured speakers ----------
+  const spStatus = x => ({ draft: ['Draft', 'off'], pending: ['Waiting for approval', 'wait'], approved: ['Live', 'ok'], rejected: ['Sent back', 'off'], archived: ['Removed', 'off'] }[x] || [x, 'off']);
+  const spFile = async (bucket, file, max) => { if (file.size > max) throw new Error(file.name + ' is too large (limit ' + Math.round(max / 1048576) + ' MB).');
+    const uid = (await Cloud.session()).user.id; const path = uid + '/' + Date.now() + '-' + file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-');
+    Cloud.ok(await c.storage.from(bucket).upload(path, file, { upsert: false, contentType: file.type || undefined })); return path; };
+  const spSigned = async (bucket, path) => { const { data, error } = await c.storage.from(bucket).createSignedUrl(path, 3600); if (error || !data) throw error || new Error('Could not open the file.'); return data.signedUrl; };
+  function spForm(x, mode) { // mode: 'admin' (talks for everyone) or 'leader' (church or group)
+    x = x || {}; const sc = st.spkScopes || {}, ch = (sc.churches || []).find(cc => cc.id === (x.church_id || (st.church && st.church.church_id))) || (sc.churches || [])[0] || { groups: [] };
+    return `<form id="spF" class="card"><h3 style="margin:0 0 8px">${x.id ? 'Edit talk' : 'Add a talk'}</h3>
+      ${x.status === 'rejected' && x.admin_note ? `<p class="err" style="margin:0 0 10px">Sent back: ${esc(x.admin_note)}</p>` : ''}
+      <label>Talk title</label><input style="width:100%" name="t" maxlength="120" value="${esc(x.title || '')}" required>
+      <label style="margin-top:10px">Speaker's name</label><input style="width:100%" name="n" maxlength="80" value="${esc(x.speaker || '')}" required>
+      <label style="margin-top:10px">Short bio (optional)</label><textarea name="b" rows="2" style="width:100%;min-height:0;height:auto" maxlength="600">${esc(x.bio || '')}</textarea>
+      <label style="margin-top:10px">About this talk (optional)</label><textarea name="d" rows="3" style="width:100%;min-height:0;height:auto" maxlength="1000">${esc(x.description || '')}</textarea>
+      <label style="margin-top:10px">Speaker photo (optional, JPG or PNG up to 5 MB)</label><input type="file" id="spPhoto" accept="image/jpeg,image/png,image/webp">${x.photo ? `<p class="muted" style="margin:4px 0">Current photo kept unless you pick a new one.</p>` : ''}
+      <fieldset style="border:1px solid #E1E7EA;border-radius:10px;padding:10px 12px;margin-top:12px"><legend style="font-weight:700;padding:0 4px">The recording</legend>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="radio" name="k" value="link" ${x.kind !== 'upload' ? 'checked' : ''}> A link (YouTube, SoundCloud, a podcast or your website)</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:6px"><input type="radio" name="k" value="upload" ${x.kind === 'upload' ? 'checked' : ''}> Upload an audio file (MP3 or M4A, up to 50 MB)</label>
+        <div id="spLinkBox" style="margin-top:8px"><input style="width:100%" name="l" type="url" placeholder="https://" value="${esc(x.link || '')}"></div>
+        <div id="spFileBox" style="margin-top:8px"><input type="file" id="spAudio" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/ogg,.mp3,.m4a">${x.audio_path ? '<p class="muted" style="margin:4px 0">Audio uploaded. Pick a file only to replace it.</p>' : ''}<p class="muted" style="margin:4px 0">Uploads let the app count members' listening minutes exactly. With links, members add their minutes when they finish.</p></div>
+        <label style="margin-top:8px">Length in minutes</label><input name="m" type="number" min="1" max="600" value="${esc(String(x.minutes || ''))}" style="max-width:120px">
+      </fieldset>
+      ${mode === 'admin' ? `<fieldset style="border:1px solid #E1E7EA;border-radius:10px;padding:10px 12px;margin-top:12px"><legend style="font-weight:700;padding:0 4px">Who can listen</legend>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="radio" name="a" value="free" ${x.access === 'free' ? 'checked' : ''}> Free: every member with an account</label>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:6px"><input type="radio" name="a" value="paid" ${x.access !== 'free' ? 'checked' : ''}> Paid members only (others see it as members-only)</label>
+          <div class="row" style="gap:12px;margin-top:10px;flex-wrap:wrap"><div><label>Featured from</label><input name="ff" type="date" value="${esc(x.feature_from || '')}"></div><div><label>Featured until (optional)</label><input name="fu" type="date" value="${esc(x.feature_until || '')}"></div></div>
+          <p class="muted" style="margin:6px 0 0">The featured talk shows on members' Home screen during those dates. Leave “from” empty to list it in Listen without featuring it.</p></fieldset>`
+        : `<fieldset style="border:1px solid #E1E7EA;border-radius:10px;padding:10px 12px;margin-top:12px"><legend style="font-weight:700;padding:0 4px">Who can listen</legend>
+          <p class="muted" style="margin:0 0 6px">Paid members of ${esc(ch.name || 'your church')} only.</p>
+          <select name="g"><option value="">Whole church</option>${(ch.groups || []).map(g => `<option value="${g.id}" ${x.table_id === g.id ? 'selected' : ''}>Group: ${esc(g.name)}</option>`).join('')}</select><input type="hidden" name="cid" value="${esc(ch.id || '')}"></fieldset>`}
+      <fieldset style="border:1px solid #E1E7EA;border-radius:10px;padding:10px 12px;margin-top:12px"><legend style="font-weight:700;padding:0 4px">Signed speaker release (required)</legend>
+        <p style="margin:0 0 8px"><a href="speaker-release.html" target="_blank" rel="noopener">Open the release form</a> · print it or save it as a PDF, have the speaker sign it, then upload it here (PDF or photo, up to 10 MB).</p>
+        <input type="file" id="spRel" accept="application/pdf,image/jpeg,image/png,image/heic,image/webp">${x.release_path ? '<p class="muted" style="margin:4px 0">Signed release on file. Pick a file only to replace it.</p>' : ''}
+        <label style="margin-top:8px">Name of the person who signed</label><input style="width:100%" name="r" maxlength="120" value="${esc(x.release_signed_by || '')}"></fieldset>
+      <p class="muted" style="margin:10px 0 0">${mode === 'admin' ? 'Talks you submit go live right away (you are the approver).' : 'The time4god team checks the signed release and approves the talk before members can hear it. Editing a live talk sends it back for approval.'}</p>
+      <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn teal" type="submit" data-sub="1">${mode === 'admin' ? 'Save and publish' : 'Send for approval'}</button><button class="btn alt" type="submit" data-sub="0">Save draft</button><button class="btn alt" type="button" id="spX">Cancel</button></div></form>`;
+  }
+  function spBindForm(mode, x) {
+    const f = $('spF'); if (!f) return; let submit = false;
+    const sync = () => { const up = f.querySelector('input[name=k]:checked').value === 'upload'; $('spLinkBox').hidden = up; $('spFileBox').hidden = !up; };
+    f.querySelectorAll('input[name=k]').forEach(r => r.onchange = sync); sync();
+    f.querySelectorAll('button[type=submit]').forEach(b => b.onclick = () => { submit = b.dataset.sub === '1'; });
+    $('spX').onclick = () => { st.spEdit = null; render(); };
+    f.onsubmit = e => { e.preventDefault(); x = x || {};
+      run(async () => {
+        const kind = f.querySelector('input[name=k]:checked').value, ph = $('spPhoto').files[0], au = $('spAudio').files[0], rl = $('spRel').files[0];
+        let photo = x.photo || null, audio = x.audio_path || null, rel = x.release_path || null;
+        if (ph) { const pth = await spFile('speaker-photos', ph, 5242880); photo = c.storage.from('speaker-photos').getPublicUrl(pth).data.publicUrl; }
+        if (kind === 'upload' && au) { flash('Uploading audio… please keep this page open.'); render(); audio = await spFile('speaker-audio', au, 52428800); }
+        if (rl) rel = await spFile('speaker-releases', rl, 10485760);
+        const p = { id: x.id || null, title: f.t.value, speaker: f.n.value, bio: f.b.value, description: f.d.value, photo, kind, link: kind === 'link' ? f.l.value : '', audio_path: kind === 'upload' ? audio : null,
+          minutes: f.m.value, release_path: rel, release_signed_by: f.r.value };
+        if (mode === 'admin') Object.assign(p, { scope: 'global', access: f.querySelector('input[name=a]:checked').value, feature_from: f.ff.value, feature_until: f.fu.value });
+        else Object.assign(p, { scope: f.g.value ? 'group' : 'church', church_id: f.cid.value, table_id: f.g.value || null });
+        await Cloud.rpc('save_speaker', { p, p_submit: submit }); st.spEdit = null; await loadTab(true);
+      }, submit ? (mode === 'admin' ? 'Talk published.' : 'Sent. The time4god team will review the release and approve it.') : 'Draft saved.'); };
+  }
+  const spRow = (x, admin) => { const [lbl, cls] = spStatus(x.status);
+    return `<div class="card"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <span style="display:flex;gap:10px;align-items:center">${x.photo ? `<img src="${esc(x.photo)}" alt="" width="44" height="44" style="border-radius:8px;object-fit:cover">` : ''}<span><strong>${esc(x.title)}</strong><br><span class="muted">${esc(x.speaker)}${x.minutes ? ' · ' + x.minutes + ' min' : ''} · ${x.scope === 'global' ? (x.access === 'free' ? 'Everyone (free)' : 'Everyone (paid only)') : esc(x.group ? x.church + ' › ' + x.group : x.church || '')}</span></span></span>
+      <span class="pill ${cls}">${lbl}</span></div>
+      ${x.feature_from ? `<p class="muted" style="margin:6px 0 0">Featured ${esc(x.feature_from)}${x.feature_until ? ' to ' + esc(x.feature_until) : ' onward'}</p>` : ''}
+      ${x.status === 'rejected' && x.admin_note ? `<p class="err" style="margin:6px 0 0">Note: ${esc(x.admin_note)}</p>` : ''}
+      <p class="muted" style="margin:6px 0 0">${x.kind === 'upload' ? 'Uploaded audio' : 'Link: ' + esc(x.link || '—')} · Release: ${x.release_path ? 'signed by ' + esc(x.release_signed_by || '?') : '<strong>missing</strong>'}${x.added_by ? ' · added by ' + esc(x.added_by) : ''}${x.status === 'approved' ? ' · ' + x.listeners + ' listeners, ' + x.listen_minutes + ' min' : ''}</p>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+        ${x.release_path ? `<button class="btn alt sm" type="button" data-sprel="${esc(x.release_path)}">View release</button>` : ''}
+        ${x.kind === 'upload' && x.audio_path ? `<button class="btn alt sm" type="button" data-spplay="${esc(x.audio_path)}">Play</button>` : x.link ? `<a class="btn alt sm" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">Open link</a>` : ''}
+        ${admin && x.status === 'pending' ? `<button class="btn teal sm" type="button" data-spset="${x.id}" data-s="approved">Approve</button><button class="btn alt sm" type="button" data-spset="${x.id}" data-s="rejected">Send back</button>` : ''}
+        ${x.status !== 'archived' && (!admin || x.scope === 'global') ? `<button class="btn alt sm" type="button" data-spedit="${x.id}">Edit</button>` : ''}
+        ${x.status !== 'archived' ? `<button class="btn alt sm" type="button" data-spset="${x.id}" data-s="archived">Remove</button>` : ''}</div>
+      <div data-spaudio="${x.id}"></div></div>`; };
+  function spBindRows(list) {
+    $app.querySelectorAll('[data-sprel]').forEach(b => b.onclick = () => run(async () => { window.open(await spSigned('speaker-releases', b.dataset.sprel), '_blank', 'noopener'); }));
+    $app.querySelectorAll('[data-spplay]').forEach(b => b.onclick = () => run(async () => { const u = await spSigned('speaker-audio', b.dataset.spplay); const box = b.closest('.card').querySelector('[data-spaudio]'); box.innerHTML = `<audio controls autoplay src="${esc(u)}" style="width:100%;margin-top:10px"></audio>`; }));
+    $app.querySelectorAll('[data-spedit]').forEach(b => b.onclick = () => { st.spEdit = list.find(x => x.id === b.dataset.spedit) || null; render(); window.scrollTo(0, 0); });
+    $app.querySelectorAll('[data-spset]').forEach(b => b.onclick = () => { const s2 = b.dataset.s; let note = null;
+      if (s2 === 'rejected') { note = prompt('What needs to change? (sent to the person who added it)', ''); if (note === null) return; }
+      if (s2 === 'archived' && !confirm('Remove this talk? Members will no longer see it.')) return;
+      run(async () => { await Cloud.rpc('set_speaker_status', { p_speaker: b.dataset.spset, p_status: s2, p_note: note }); await loadTab(true); }, { approved: 'Approved. Members can listen now.', rejected: 'Sent back with your note.', archived: 'Talk removed.' }[s2]); });
+  }
+  VIEWS.speakers = () => { if (!st.church) return '<h2>Speakers</h2><p class="sub">Pick a church first.</p>'; const L = st.spk || [];
+    return `<h2>Speakers</h2><p class="sub">Share recorded talks with paid members of ${esc(st.church.name || 'your church')} or one of its groups. Every talk needs a signed speaker release, and the time4god team approves it before members can listen. Listening time counts in members' 144(P) Plan.</p>
+      ${st.spEdit ? spForm(st.spEdit === 'new' ? null : st.spEdit, 'leader') : `<button class="btn teal" type="button" id="spNew">+ Add a talk</button>`}
+      <div style="margin-top:14px">${L.length ? L.map(x => spRow(x, false)).join('') : '<p class="empty">No talks yet.</p>'}</div>`; };
+  BIND.speakers = () => { if ($('spNew')) $('spNew').onclick = () => { st.spEdit = 'new'; render(); }; spBindForm('leader', st.spEdit === 'new' ? null : st.spEdit); spBindRows(st.spk || []); };
+  VIEWS.speakersadmin = () => { const R = st.spa, v = st.spaView || 'pending'; if (!R) return '<h2>Featured speakers</h2><p class="sub">Loading…</p>';
+    const C = R.counts || {}, L = R.items || [];
+    const tabs = [['pending', 'Waiting for approval', C.pending], ['global', 'Talks for everyone', C.global], ['church', 'Church talks', C.church], ['archived', 'Removed', C.archived]]
+      .map(([k, t, n]) => `<button type="button" class="btn ${v === k ? '' : 'alt'} sm" data-spv="${k}" ${v === k ? 'aria-current="true"' : ''}>${t} (${esc(String(n || 0))})</button>`).join(' ');
+    return `<h2>Featured speakers</h2><p class="sub">Add guest speaker talks for every member and choose free or paid-only. Church leaders add talks for their own church; check each signed release before you approve.</p>
+      ${st.spEdit ? spForm(st.spEdit === 'new' ? null : st.spEdit, 'admin') : `<button class="btn teal" type="button" id="spNew">+ Add a talk for everyone</button>`}
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin:14px 0">${tabs}</div>
+      ${L.length ? L.map(x => spRow(x, true)).join('') : `<p class="empty">${v === 'pending' ? 'Nothing waiting.' : 'No talks here yet.'}</p>`}`; };
+  BIND.speakersadmin = () => {
+    if ($('spNew')) $('spNew').onclick = () => { st.spEdit = 'new'; render(); };
+    $app.querySelectorAll('[data-spv]').forEach(b => b.onclick = () => { st.spaView = b.dataset.spv; st.spa = null; st.spEdit = null; render(); loadTab(true); });
+    spBindForm('admin', st.spEdit === 'new' ? null : st.spEdit); spBindRows((st.spa && st.spa.items) || []);
+  };
   // ---------- reviews: approve member reviews, read check-ins and feedback ----------
   VIEWS.reviews = () => { const R = st.rv, v = st.rvView || 'pending';
     if (!R) return '<h2>Reviews</h2><p class="sub">Loading…</p>';
@@ -1291,6 +1389,8 @@ ${trialForm()}
       if (st.tab === 'news') st.news = await Cloud.rpc('admin_announcements');
       if (st.tab === 'store') st.store = await Cloud.rpc('admin_store_books') || [];
       if (st.tab === 'prayer' && st.church) { const cid = st.church.church_id; const [pl, gv] = await Promise.all([Cloud.rpc('leader_prayers', { p_church: cid }), canName() ? Cloud.rpc('church_giving_info', { p_church: cid }).catch(() => null) : null]); st.prl = pl || []; st.give = gv; }
+      if (st.tab === 'speakers' && st.church) { st.spk = await Cloud.rpc('leader_speakers', { p_church: st.church.church_id }) || []; st.spkScopes = await Cloud.rpc('my_speaker_scopes'); }
+      if (st.tab === 'speakersadmin') { st.spa = await Cloud.rpc('admin_speakers', { p_view: st.spaView || 'pending' }); }
       if (st.tab === 'prayeradmin') st.pra = await Cloud.rpc('admin_prayers', { p_view: st.praView || 'pending' });
       if (st.tab === 'reviews') st.rv = await Cloud.rpc('admin_reviews', { p_view: st.rvView || 'pending' });
       if (st.tab === 'settings') { st.settings = await Cloud.rpc('admin_settings'); try { st.invSet = await Cloud.rpc('admin_invoice_settings'); } catch (e) { st.invSet = {}; } try { st.legal = { docs: await Cloud.rpc('admin_legal_docs') || [] }; } catch (e) { st.legal = { error: errMsg(e) }; } st.stripe = null; Cloud.pay({ action: 'stripe_mode' }).then(r => { st.stripe = r || {}; if (st.tab === 'settings') render(); }).catch(e => { st.stripe = { error: errMsg(e) }; if (st.tab === 'settings') render(); }); }
@@ -1338,6 +1438,7 @@ ${trialForm()}
     if (st.admin) st.tab = 'dash';
     if (!st.churches.length && st.admin) st.tab = 'churches';
     if (st.am) st.tab = 'amdash';
+    if (location.hash === '#speakers') st.tab = st.admin ? 'speakersadmin' : (st.church ? 'speakers' : st.tab);
     if (location.hash === '#prayer') st.tab = st.admin ? 'prayeradmin' : (st.church ? 'prayer' : st.tab);
     let paid = null, payErr = '';
     try { paid = await Cloud.settlePayments(); } catch (x) { payErr = 'We couldn’t confirm the payment yet: ' + ((x && x.message) || '') + ' If you were charged, reload this page in a minute.'; }

@@ -176,6 +176,14 @@ html,body{width:100%;min-height:100%}
           <div style="display:flex;gap:8px;padding:0 16px"><button onClick="{{ tourGo }}" style="flex:1;border:none;border-radius:10px;min-height:42px;background:#F2C94C;color:#0B2257;font-size:15px;font-weight:700;cursor:pointer">Make my first deposit</button><button onClick="{{ hideTour }}" style="border:1px solid #6F8798;border-radius:10px;min-height:42px;padding:0 14px;background:transparent;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer">Got it</button></div>
         </div>
       </sc-if>
+      <sc-if value="{{ hasFeatured }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ openFeatured }}" style="border:none;text-align:left;cursor:pointer;background:#0B2257;color:#FFFFFF;border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center;width:100%">
+          <sc-if value="{{ ftHasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ ftPhoto }}" alt="" width="64" height="64" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"></sc-if>
+          <sc-if value="{{ ftNoPhoto }}" hint-placeholder-val="{{ true }}"><span style="width:64px;height:64px;border-radius:12px;background:#123C56;display:flex;align-items:center;justify-content:center;flex:none"><i class="icon-mic" style="font-size:26px;color:#F2C94C"></i></span></sc-if>
+          <span style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#F2C94C">FEATURED SPEAKER</span><span style="font-size:16px;font-weight:700;line-height:1.3">{{ ftTitle }}</span><span style="font-size:13px;color:#DCE7ED">{{ ftSub }}</span></span>
+          <span aria-hidden="true" style="width:44px;height:44px;border-radius:999px;background:#F2C94C;color:#0B2257;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px">▶</span>
+        </button>
+      </sc-if>
       <sc-if value="{{ showPrayerCard }}" hint-placeholder-val="{{ false }}">
         <div style="background:#FFFFFF;border:1px solid #E1E7EA;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
           <div style="display:flex;gap:10px;align-items:center"><i class="icon-hand-heart" style="font-size:22px;color:#075D61"></i><div style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-size:16px;font-weight:700">Prayer</span><span style="font-size:13px;color:#6A7A84">{{ prayerCardSub }}</span></div><sc-if value="{{ prayerHasNew }}" hint-placeholder-val="{{ false }}"><span style="background:#C0392B;color:#FFFFFF;border-radius:999px;min-width:24px;height:24px;padding:0 7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{{ prayerNewCount }}</span></sc-if></div>
@@ -857,6 +865,46 @@ html,body{width:100%;min-height:100%}
       <sc-if value="{{ hasSupport }}" hint-placeholder-val="{{ false }}"><a href="mailto:{{ supportEmail }}?subject=Question%20about%20the%20144(P)%20Plan%20app" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;background:#123C56;color:#FFFFFF;font-size:16px;font-weight:600;text-decoration:none"><i class="icon-mail"></i>Email us: {{ supportEmail }}</a></sc-if>
     </div>
   </sc-if>
+  <sc-if value="{{ isListen }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="18 Listen" style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-size:15px;line-height:1.5;color:#3F5260">Talks from guest speakers and your church. Time you spend listening counts as <strong>Listening</strong> in your 144(P) Plan.</div>
+      <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="background:#FBEAE7;color:#8A2E22;border-radius:12px;padding:12px 14px;font-size:14px">{{ err }}</div></sc-if>
+      <sc-if value="{{ lsLoading }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#6A7A84">Loading…</div></sc-if>
+      <sc-if value="{{ lsEmpty }}" hint-placeholder-val="{{ false }}"><div style="background:#FFFFFF;border:1px solid #E1E7EA;border-radius:16px;padding:16px;font-size:15px;line-height:1.5;color:#3F5260">No talks yet. Check back soon.</div></sc-if>
+      <sc-for list="{{ lsItems }}" as="t" hint-placeholder-count="2">
+        <div style="background:#FFFFFF;border:1px solid {{ t.border }};border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <sc-if value="{{ t.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ t.photo }}" alt="{{ t.speaker }}" width="56" height="56" style="width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none"></sc-if>
+            <sc-if value="{{ t.noPhoto }}" hint-placeholder-val="{{ true }}"><span style="width:56px;height:56px;border-radius:12px;background:#E8F5F3;display:flex;align-items:center;justify-content:center;flex:none"><i class="icon-mic" style="font-size:24px;color:#075D61"></i></span></sc-if>
+            <div style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1">
+              <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-if value="{{ t.featured }}" hint-placeholder-val="{{ false }}"><span style="background:#F2C94C;color:#0B2257;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700">FEATURED</span></sc-if><sc-if value="{{ t.hasWhere }}" hint-placeholder-val="{{ false }}"><span style="background:#E8F5F3;color:#075D61;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700">{{ t.where }}</span></sc-if><sc-if value="{{ t.free }}" hint-placeholder-val="{{ false }}"><span style="background:#EEF2F4;color:#3F5260;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700">FREE</span></sc-if></div>
+              <span style="font-size:16px;font-weight:700;line-height:1.3">{{ t.title }}</span>
+              <span style="font-size:13px;color:#6A7A84">{{ t.sub }}</span>
+            </div>
+          </div>
+          <sc-if value="{{ t.open }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ t.hasBio }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;line-height:1.5;color:#3F5260"><strong>About {{ t.speaker }}:</strong> {{ t.bio }}</div></sc-if>
+            <sc-if value="{{ t.hasDesc }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;line-height:1.5;white-space:pre-wrap">{{ t.description }}</div></sc-if>
+            <sc-if value="{{ t.isAudio }}" hint-placeholder-val="{{ false }}"><audio controls="{{ true }}" preload="metadata" src="{{ t.src }}" onPlay="{{ t.onPlay }}" onPause="{{ t.onPause }}" onEnded="{{ t.onPause }}" style="width:100%"></audio></sc-if>
+            <sc-if value="{{ t.isLink }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ t.openLink }}" style="border:none;border-radius:12px;min-height:48px;background:#075D61;color:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer">▶ Open the talk</button>
+              <sc-if value="{{ t.askLog }}" hint-placeholder-val="{{ false }}">
+                <div style="background:#F2FAF8;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:600">Done listening? Add it to your Listening time.</span>
+                  <div style="display:flex;gap:8px;align-items:center"><input type="number" inputmode="numeric" min="1" max="600" value="{{ lsMin }}" onChange="{{ onLsMin }}" aria-label="Minutes listened" style="width:90px;border:1px solid #CBD5DA;border-radius:10px;padding:10px 12px;font-size:16px;background:#FFFFFF;color:#173344"><span style="font-size:14px">minutes</span><button onClick="{{ t.logLink }}" style="border:none;border-radius:10px;min-height:44px;padding:0 14px;background:#123C56;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer;margin-left:auto">Add</button></div></div>
+              </sc-if>
+            </sc-if>
+            <sc-if value="{{ t.hasListened }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#075D61;font-weight:600">{{ t.listenedText }}</div></sc-if>
+          </sc-if>
+          <sc-if value="{{ t.locked }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#FFF8E6;border-radius:12px;padding:12px;font-size:14px;line-height:1.45;color:#6A5A30">{{ t.lockText }}</div>
+            <button onClick="{{ getPlan }}" style="border:1px solid #CBD5DA;border-radius:10px;min-height:44px;padding:0 14px;background:#FFFFFF;color:#173344;font-size:14px;font-weight:600;cursor:pointer">See membership options</button>
+          </sc-if>
+          <sc-if value="{{ t.canOpen }}" hint-placeholder-val="{{ true }}"><button onClick="{{ t.toggle }}" style="border:1px solid #CBD5DA;border-radius:10px;min-height:44px;padding:0 14px;background:#FFFFFF;color:#173344;font-size:14px;font-weight:600;cursor:pointer">{{ t.toggleLabel }}</button></sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ isPrayer }}" hint-placeholder-val="{{ false }}">
     <div data-screen-label="16 Prayer" style="display:flex;flex-direction:column;gap:12px">
       <button onClick="{{ newPrayer }}" style="border:none;border-radius:14px;min-height:52px;background:#123C56;color:#FFFFFF;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><i class="icon-plus"></i>Ask for prayer</button>
@@ -1170,6 +1218,7 @@ const HELP = {
   notifications: ['Reminders', [H('Daily reminder:', 'a phone or computer notification at the time you pick, even when the app is closed. On iPhone, add the app to your Home Screen first.'), H('Email reminder:', 'the same reminder by email.'), H('Each reminder shows', 'yesterday’s minutes, your streak, this week’s chapter and how your challenge is going.'), H('Messages', 'from your church leaders arrive the same way.')]],
   privacy: ['Privacy and church view', [H('Your statement is yours.', 'Only you see your deposits, notes and balances.'), H('What leaders see:', 'your name, approval status, group, and minutes in challenges. Never your notes or reflections.')]],
   about: ['About The 144(P) Plan', [H('144 minutes a day', 'is a tithe of your time, 10% of each day, given to God.'), H('The plan', 'goes with the book What Will You Give Today? by C.P. Parker.')]],
+  listen: ['Listen', [H('Featured speaker:', 'a new guest talk chosen by the time4god team.'), H('Church talks:', 'messages your church or group shares with its members.'), H('Your time:', 'minutes you listen to an uploaded talk are added to your Listening deposits when you pause or finish. For linked talks, tap Add when you’re done.'), H('Members only:', 'some talks need a paid seat or your church’s membership.')]],
   prayer: ['Prayer requests', [H('Tabs:', 'see requests from your church, your group, people who asked you directly, and all members. Mine shows your own.'), H('Pray now:', 'starts a prayer timer. When you tap Done praying, the minutes are added to your Prayer deposits.'), H('I prayed:', 'lets the person know someone prayed. They see how many, never who.'), H('Report:', 'tells the time4god team about a request that doesn’t belong.')]],
   prayerNew: ['Ask for prayer', [H('Group, church or sponsor:', 'shows right away to those people only.'), H('All members:', 'the time4god team approves it first. You can hide your name.'), H('Urgent:', 'pins it to the top and emails the prayer team or your church leaders.'), H('Closes after 30 days:', 'you can keep it open longer or mark it answered.')]],
   review: ['Rate and review', [H('Who sees it:', 'your review appears for everyone after the time4god team approves it, under your first name and last initial, or as “time4god member” if you choose.'), H('Never shown:', 'your email and your private check-in.'), H('Marketing:', 'only if you tick the box. You can ask us to stop using it at any time.'), H('Edits:', 'changing your review sends it back for approval.')]],
@@ -1241,6 +1290,7 @@ class Component extends DCLogic {
     window.addEventListener('appinstalled', this.onInstalled);
   }
   componentDidUpdate() {
+    if (this.lsPlay && this.state.screen !== 'listen') this.flushListen();
     try { sessionStorage.setItem(NAV_KEY, JSON.stringify({ screen: this.state.screen, stack: this.state.stack })); } catch (e) {}
     const u = this.me(), t = u && this.state.db.timers[u.id], running = !!(t && t.running);
     const want = running && this.state.screen === 'deposit' && document.visibilityState === 'visible';
@@ -1262,6 +1312,7 @@ class Component extends DCLogic {
       try { const f = await Cloud.rpc('my_family'); if (f) this.setState({ family: f }); } catch (e) {}
       try { const ph = await Cloud.rpc('my_phone'); this.setState({ phone: ph || '' }); } catch (e) {}
       try { if (localStorage.getItem('144p-news-optin') === '1') { await Cloud.rpc('set_my_news_email', { p_on: true }); localStorage.removeItem('144p-news-optin'); } } catch (e) {}
+      try { const sp = await Cloud.rpc('speakers_for_me'); this.setState({ talks: sp || [] }); } catch (e) {}
       try { const [po, gv] = await Promise.all([Cloud.rpc('my_prayer_options'), Cloud.rpc('my_church_giving').catch(() => null)]); this.setState({ prOpts: po, giving: gv }); } catch (e) {}
       try { const rv = await Cloud.rpc('my_review_state'); this.setState({ rvState: rv }); if (rv && this.pendingHash) { const h = this.pendingHash; this.pendingHash = null; this.openReviewish(h); } } catch (e) {}
       try { const nw = await Cloud.rpc('my_news_email'); this.setState({ news: !!nw }); } catch (e) {}
@@ -1287,6 +1338,21 @@ class Component extends DCLogic {
   audit(db, type, rt, rid, meta) { db.audit.push({ id: uid(), actor: db.session, type, recordType: rt, recordId: rid, at: Date.now(), meta: meta || null }); }
   openReviewish(h) { if (h === 'feedback') return this.go('feedback', { fb: '' }); if (h === 'prayer') return this.openPrayer();
     this.go('review', { rvd: null, rvDone: false }); }
+  openListen(id) { this.go('listen', { lsOpen: id || null, lsLog: null }); if (id) this.openTalk(id); Cloud.rpc('speakers_for_me').then(sp => this.setState({ talks: sp || [] })).catch(() => {}); }
+  async openTalk(id) { this.flushListen(); this.setState({ lsOpen: id, lsLog: null }); const t = (this.state.talks || []).find(x => x.id === id);
+    if (t && t.kind === 'upload' && t.audio_path && !(this.state.lsUrls || {})[id]) {
+      try { const c = await Cloud.sb(); const { data, error } = await c.storage.from('speaker-audio').createSignedUrl(t.audio_path, 6 * 3600); if (error || !data) throw error;
+        this.setState(st => ({ lsUrls: { ...(st.lsUrls || {}), [id]: data.signedUrl } })); } catch (e) { this.fail('This talk couldn’t load. Please try again.'); } } }
+  async logListen(id, mins, note) { const u = this.me(); mins = Math.round(mins); if (!u || !(mins >= 1)) return;
+    const now = new Date(), hh = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    this.commit(db => { const x = { ...mkDep(u.id, ymd(now), 'listening', mins, hh, note), source: 'timer', createdAt: Date.now(), clientKey: 'sp-' + id + '-' + Date.now() }; db.deposits.push(x); this.audit(db, 'deposit.created', 'deposit', x.id); });
+    try { await Cloud.rpc('speaker_listened', { p_speaker: id, p_minutes: mins }); } catch (e) {}
+    this.setState(st => ({ talks: (st.talks || []).map(t => t.id === id ? { ...t, listened: (t.listened || 0) + mins } : t) }));
+    this.flash(mins + ' min of Listening deposited.'); }
+  flushListen() { const p = this.lsPlay; if (!p) return; this.lsPlay = null;
+    const el = p.el, pos = el && !isNaN(el.currentTime) ? el.currentTime : p.pos; const secs = Math.min(Math.max(0, pos - p.pos), (Date.now() - p.at) / 1000 + 2);
+    this.lsCarry = (this.lsCarry || {}); const total = (this.lsCarry[p.id] || 0) + secs; const whole = Math.floor(total / 60);
+    this.lsCarry[p.id] = total - whole * 60; if (whole >= 1) this.logListen(p.id, whole, 'Listened: ' + p.title); }
   openPrayer(tab) { const o = this.state.prOpts || {}; const t = tab || (o.sent_to_me ? 'sponsor' : o.church ? 'church' : 'all'); this.go('prayer', { prTab: t, prList: null, prAnswer: null }); this.loadPrayer(t); }
   async loadPrayer(t) { this.setState({ prTab: t, prList: null, prLoadErr: '' }); try { const L = await Cloud.rpc('prayer_feed', { p_tab: t }); if (this.state.prTab === t) this.setState({ prList: L || [] }); Cloud.rpc('my_prayer_options').then(po => this.setState({ prOpts: po })).catch(() => {}); } catch (e) { this.setState({ prList: [], err: (e && e.message) || 'Could not load prayer requests.' }); } }
   async prayed(id, minutes) { try { const r = await Cloud.rpc('prayer_prayed', { p_request: id, p_minutes: minutes || 0 }); this.setState(st => ({ prList: (st.prList || []).map(x => x.id === id ? { ...x, prayed: r.prayed, i_prayed: true } : x) })); return true; } catch (e) { this.fail((e && e.message) || 'Could not save that.'); return false; } }
@@ -1539,7 +1605,7 @@ class Component extends DCLogic {
     const reflKey = `${u.id}|${wStart(curWeek)}`, refl = db.reflections[reflKey] || db.reflections[`${u.id}|${wStart(curWeek - 1)}`];
 
     // ---- header / nav ----
-    const titles = { statement: s.period === 'week' ? 'Weekly Statement' : s.period === 'month' ? 'Monthly Statement' : 'Year-to-Date Statement', deposit: s.dep && s.dep.editId ? 'Edit Deposit' : 'Make a Deposit', history: 'Deposit History', detail: 'Deposit Details', journey: 'From Starter to Standard', milestones: 'Progress & Milestones', balance: 'My Balance', redeem: 'Redemption Options', redeemDetail: 'Redemption Detail', redemptions: 'My Redemptions', notes: 'My Notes', more: 'More', account: 'My Account', plan: 'My Giving Plan', notifications: 'Notifications', privacy: 'Privacy & Church View', about: 'About The 144(P) Plan', help: 'Help & Support', install: 'Install the App', review: 'Rate & Review', feedback: 'Tell Us How to Improve', prayer: 'Prayer Requests', prayerNew: 'Ask for Prayer' };
+    const titles = { statement: s.period === 'week' ? 'Weekly Statement' : s.period === 'month' ? 'Monthly Statement' : 'Year-to-Date Statement', deposit: s.dep && s.dep.editId ? 'Edit Deposit' : 'Make a Deposit', history: 'Deposit History', detail: 'Deposit Details', journey: 'From Starter to Standard', milestones: 'Progress & Milestones', balance: 'My Balance', redeem: 'Redemption Options', redeemDetail: 'Redemption Detail', redemptions: 'My Redemptions', notes: 'My Notes', more: 'More', account: 'My Account', plan: 'My Giving Plan', notifications: 'Notifications', privacy: 'Privacy & Church View', about: 'About The 144(P) Plan', help: 'Help & Support', install: 'Install the App', review: 'Rate & Review', feedback: 'Tell Us How to Improve', prayer: 'Prayer Requests', prayerNew: 'Ask for Prayer', listen: 'Listen' };
     const navMap = { home: 'home', statement: 'statement', notes: 'statement', deposit: 'deposit', balance: 'balance', redeem: 'balance', redeemDetail: 'balance', redemptions: 'balance' };
     const activeNav = navMap[scr] || 'more';
     const navItems = [['home', 'Home', 'icon-house'], ['deposit', 'Deposit', 'icon-circle-plus'], ['statement', 'Statement', 'icon-file-text'], ['balance', 'Redeem', 'icon-gift'], ['more', 'More', 'icon-ellipsis']].map(([k, label, icon]) => ({
@@ -1638,7 +1704,7 @@ class Component extends DCLogic {
       isHome: scr === 'home', isDeposit: scr === 'deposit', isStatement: scr === 'statement', isHistory: scr === 'history', isDetail: scr === 'detail',
       isJourney: scr === 'journey', isMilestones: scr === 'milestones', isBalance: scr === 'balance', isRedeem: scr === 'redeem', isRedeemDetail: scr === 'redeemDetail',
       isRedemptions: scr === 'redemptions', isNotes: scr === 'notes', isMore: scr === 'more', isAccount: scr === 'account', isPlan: scr === 'plan',
-      isNotifications: scr === 'notifications', isPrivacy: scr === 'privacy', isAbout: scr === 'about', isHelp: scr === 'help', isReview: scr === 'review', isPrayer: scr === 'prayer', isPrayerNew: scr === 'prayerNew', isFeedback: scr === 'feedback',
+      isNotifications: scr === 'notifications', isPrivacy: scr === 'privacy', isAbout: scr === 'about', isHelp: scr === 'help', isReview: scr === 'review', isPrayer: scr === 'prayer', isListen: scr === 'listen', isPrayerNew: scr === 'prayerNew', isFeedback: scr === 'feedback',
       hdrHome: scr === 'home', hdrInner: scr !== 'home', hdrTitle: titles[scr] || '',
       openHelp: () => this.setState({ help: scr === 'balance' ? 'balance_screen' : HELP[scr] ? scr : 'home' }),
       helpWeek: () => this.setState({ help: 'week' }), helpBalance: () => this.setState({ help: 'balance' }),
@@ -1756,10 +1822,35 @@ class Component extends DCLogic {
         { title: 'My records', items: [['My Statements', 'icon-file-text', () => this.go('statement', { stWeek: null })], ['Deposit History', 'icon-history', () => this.go('history')], ['My Notes', 'icon-notebook-pen', () => openNotes(curWeek)], ['My Balance', 'icon-infinity', () => this.go('balance')], ['My Redemptions', 'icon-coins', () => this.go('redemptions')], ['Progress & Milestones', 'icon-flag', () => this.go('milestones')], ['Starter to Standard', 'icon-map', () => this.go('journey')]] },
         { title: 'The Book', items: [['Get the Study Book', 'icon-tag', () => this.leave('access.html')], ['Read the Book', 'icon-book-open', () => this.leave('read.html')], ['Bookstore', 'icon-shopping-bag', () => this.leave('bookstore.html')], ['Join My Church', 'icon-church', () => this.go('account', { acct: null })], ['Time4God Challenge', 'icon-flag', () => this.leave('challenges.html')], ['Leader Console', 'icon-users', () => this.leave('leader.html')]] },
         { title: 'About', items: [['Privacy & Church View', 'icon-shield-check', () => this.go('privacy')], ['About The 144(P) Plan', 'icon-info', () => this.go('about')], ['How the App Works', 'icon-sprout', () => { try { localStorage.removeItem(TOUR_KEY); } catch (e) {} this.setState({ tourHidden: false }); this.tab('home'); }], ['Help & Support', 'icon-circle-help', () => this.go('help')], ['Install the App', 'icon-download', () => this.go('install')]] },
-        ...(u.cloud ? [{ title: 'Prayer & Giving', items: [['Prayer Requests' + (s.prOpts && s.prOpts.new_count ? ' (' + s.prOpts.new_count + ' new)' : ''), 'icon-hand-heart', () => this.openPrayer()], ['Ask for Prayer', 'icon-message-circle-heart', () => this.go('prayerNew', { pn: { body: '' } })], ...(s.giving && s.giving.url ? [['Give to ' + s.giving.church, 'icon-heart-handshake', () => window.open(s.giving.url, '_blank', 'noopener')]] : [])] }] : []),
+        ...(u.cloud ? [{ title: 'Listen, Pray & Give', items: [['Listen to Speakers', 'icon-headphones', () => this.openListen()], ['Prayer Requests' + (s.prOpts && s.prOpts.new_count ? ' (' + s.prOpts.new_count + ' new)' : ''), 'icon-hand-heart', () => this.openPrayer()], ['Ask for Prayer', 'icon-message-circle-heart', () => this.go('prayerNew', { pn: { body: '' } })], ...(s.giving && s.giving.url ? [['Give to ' + s.giving.church, 'icon-heart-handshake', () => window.open(s.giving.url, '_blank', 'noopener')]] : [])] }] : []),
         { title: 'Feedback', items: [['Member Reviews', 'icon-star', () => this.leave('reviews.html')], ...(u.cloud && s.rvState && (s.rvState.review_open || s.rvState.review) ? [[s.rvState.review ? 'My Review' : 'Write a Review', 'icon-message-square-heart', () => this.openReviewish('review')]] : []), ['Tell Us How to Improve', 'icon-lightbulb', () => this.go('feedback', { fb: s.fb || '' })]] },
       ].map(g => ({ title: g.title, items: g.items.map(([label, icon, open]) => ({ label, icon, open })) })),
       openAccount: () => this.go('account', { acct: null }), signOut: () => this.signOut(),
+      // ---- featured speakers / Listen ----
+      ...(() => {
+        const T = u.cloud ? (s.talks || null) : null, ft = T && T.find(t => t.featured);
+        const fmt = t => [t.speaker, t.minutes ? t.minutes + ' min' : null].filter(Boolean).join(' · ');
+        return {
+          hasFeatured: !!ft && scr === 'home', ftTitle: ft ? ft.title : '', ftSub: ft ? fmt(ft) : '', ftHasPhoto: !!(ft && ft.photo), ftNoPhoto: !(ft && ft.photo), ftPhoto: ft ? ft.photo || '' : '',
+          openFeatured: () => this.openListen(ft && ft.id), getPlan: () => this.leave('access.html'),
+          lsLoading: scr === 'listen' && !T, lsEmpty: !!T && !T.length,
+          lsMin: s.lsMin == null ? '' : s.lsMin, onLsMin: e => this.setState({ lsMin: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) }),
+          lsItems: (T || []).map(t => { const open = s.lsOpen === t.id && !t.locked;
+            return { title: t.title, speaker: t.speaker, sub: fmt(t), photo: t.photo || '', hasPhoto: !!t.photo, noPhoto: !t.photo, featured: !!t.featured,
+              hasWhere: !!t.where, where: t.where || '', free: t.scope === 'global' && t.access === 'free', border: t.featured ? '#F1D8A0' : '#E1E7EA',
+              open, hasBio: !!t.bio, bio: t.bio || '', hasDesc: !!t.description, description: t.description || '',
+              isAudio: open && t.kind === 'upload' && !!(s.lsUrls || {})[t.id], src: (s.lsUrls || {})[t.id] || '',
+              onPlay: e => { this.flushListen(); const el = e.target; this.lsPlay = { id: t.id, title: t.title, el, pos: el.currentTime || 0, at: Date.now() }; },
+              onPause: () => this.flushListen(),
+              isLink: open && t.kind === 'link' && !!t.link, askLog: s.lsLog === t.id,
+              openLink: () => { window.open(t.link, '_blank', 'noopener'); this.setState({ lsLog: t.id, lsMin: t.minutes || '' }); },
+              logLink: () => { const m = parseInt(s.lsMin, 10); if (!(m >= 1 && m <= 600)) return this.fail('Enter the minutes you listened (1 to 600).'); this.setState({ lsLog: null }); this.logListen(t.id, m, 'Listened: ' + t.title); },
+              hasListened: open && t.listened > 0, listenedText: 'You’ve listened ' + t.listened + ' min',
+              locked: !!t.locked, lockText: t.scope === 'global' ? 'This talk is for members with the study book. Get a seat to listen.' : 'This talk is for paid members of ' + (t.where || 'this church') + '. Ask your church about a seat.',
+              canOpen: !t.locked, toggleLabel: open ? 'Close' : (t.kind === 'link' ? 'Details' : 'Listen'),
+              toggle: () => { if (open) { this.flushListen(); this.setState({ lsOpen: null }); } else this.openTalk(t.id); } }; }),
+        };
+      })(),
       // ---- prayer requests and church giving ----
       ...(() => {
         const O = u.cloud ? (s.prOpts || null) : null, G = u.cloud ? s.giving : null, P = s.pn || {};
