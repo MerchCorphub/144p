@@ -142,7 +142,7 @@ table.mini td{padding:3px 12px 3px 0}
 
   // ---------- tabs ----------
   const TABS = () => [['approvals', 'Approvals'], ['groups', 'Groups'], ['messages', 'Messages'], ['prayer', 'Prayer & Giving'], ['speakers', 'Speakers'],
-    ...(st.admin ? [['dash', 'Dashboard'], ['members', 'All members'], ['nochurch', 'No church'], ['prices', 'Prices'], ['licenses', 'Licenses'], ['churches', 'Churches'], ['season', 'Seasons'], ['book', 'Book'], ['store', 'Bookstore'], ['keys', 'Book keys'], ['challenges', 'Challenges'], ['payments', 'Payments'], ['news', 'Announcements'], ['prayeradmin', 'Prayer approvals'], ['speakersadmin', 'Featured speakers'], ['reviews', 'Reviews'], ['settings', 'Settings'], ...(st.owner ? [['roles', 'Roles']] : [])]
+    ...(st.admin ? [['dash', 'Dashboard'], ['members', 'All members'], ['nochurch', 'No church'], ['prices', 'Prices'], ['licenses', 'Licenses'], ['churches', 'Churches'], ['season', 'Seasons'], ['book', 'Book'], ['store', 'Bookstore'], ['keys', 'Book keys'], ['challenges', 'Challenges'], ['payments', 'Payments'], ['news', 'Announcements'], ['prayeradmin', 'Prayer approvals'], ['speakersadmin', 'Featured speakers'], ['shorts', 'Shorts'], ['reviews', 'Reviews'], ['settings', 'Settings'], ...(st.owner ? [['roles', 'Roles']] : [])]
       : st.am ? [['amdash', 'My churches'], ['churches', 'Churches'], ['licenses', 'Licenses']] : [])];
   function renderNav() {
     $('nav').hidden = false;
@@ -1243,6 +1243,43 @@ ${trialForm()}
     $app.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => { const ok = b.dataset.a === '1'; const note = ok ? null : prompt('Optional note for the church (why it wasn’t approved):', '');
       if (!ok && note === null) return; run(async () => { await Cloud.rpc('admin_set_giving', { p_church: b.dataset.gv, p_approve: ok, p_note: note }); await loadTab(true); }, ok ? 'Giving link approved. Members can see it now.' : 'Giving link turned down.'); });
   };
+  // ---------- shorts ----------
+  const shLink = x => location.origin + '/watch.html?v=' + encodeURIComponent(x.slug) + (st.myRef ? '&r=' + encodeURIComponent(st.myRef) : '');
+  VIEWS.shorts = () => { const R = st.sha; if (!R) return '<h2>Shorts</h2><p class="sub">Loading…</p>'; const L = R.items || [], e = st.shEdit && st.shEdit !== 'new' ? L.find(x => x.id === st.shEdit) || {} : {};
+    const form = st.shEdit ? `<form id="shF" class="card"><h3 style="margin:0 0 8px">${st.shEdit === 'new' ? 'Upload a short' : 'Edit short'}</h3>
+        <label>Title</label><input name="t" maxlength="100" style="width:100%" value="${esc(e.title || '')}" required>
+        <label style="margin-top:10px">Caption (optional, shows under the video)</label><input name="c" maxlength="300" style="width:100%" value="${esc(e.caption || '')}">
+        <label style="margin-top:10px">Video (vertical MP4, up to 50 MB)${e.id ? ' · pick a file only to replace it' : ''}</label><input type="file" id="shVid" accept="video/mp4,video/quicktime,video/webm">
+        <label style="margin-top:10px">Cover picture (optional, JPG or PNG)</label><input type="file" id="shPos" accept="image/jpeg,image/png,image/webp">
+        <label style="margin-top:10px">Order (lower shows first)</label><input name="o" type="number" value="${esc(String(e.sort || 0))}" style="max-width:100px">
+        <div class="row" style="gap:8px;margin-top:12px"><button class="btn teal" type="submit">${st.shEdit === 'new' ? 'Upload and publish' : 'Save'}</button><button class="btn alt" type="button" id="shX">Cancel</button></div></form>` : `<button class="btn teal" type="button" id="shNew">+ Upload a short</button>`;
+    const T = R.top_sharers || [];
+    return `<h2>Shorts</h2><p class="sub">Upload your shorts here. Each one gets a link anyone can open from a text; when it ends they see “Join the Time4God Challenge, free.” Members share them from More › Shorts to Share, and people who join are credited to them. Your links below carry your own code.</p>
+      ${form}
+      <div style="margin-top:14px">${L.length ? L.map(x => `<div class="card" style="${x.status === 'archived' ? 'opacity:.6' : ''}"><div class="row" style="gap:12px;align-items:flex-start">
+          <video src="${esc(x.video)}#t=1" ${x.poster ? `poster="${esc(x.poster)}"` : ''} muted playsinline preload="metadata" controls style="width:90px;height:160px;object-fit:cover;border-radius:8px;background:#000;flex:none"></video>
+          <div class="grow"><strong>${esc(x.title)}</strong>${x.status === 'archived' ? ' <span class="pill off">Hidden</span>' : ''}<br><span class="muted">${esc(x.caption || '')}</span>
+            <p style="margin:8px 0">${x.views} view${x.views == 1 ? '' : 's'} · <strong>${x.joins}</strong> joined from it</p>
+            <input readonly value="${esc(shLink(x))}" style="width:100%;font-size:13px" aria-label="Share link" onclick="this.select()">
+            <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn teal sm" type="button" data-shcopy="${esc(shLink(x))}">Copy link</button><a class="btn alt sm" href="${esc(shLink(x))}" target="_blank" rel="noopener">Preview</a>
+              <button class="btn alt sm" type="button" data-shedit="${x.id}">Edit</button><button class="btn alt sm" type="button" data-shtog="${x.id}">${x.status === 'archived' ? 'Show again' : 'Hide'}</button></div></div></div></div>`).join('') : '<p class="empty">No shorts yet.</p>'}</div>
+      ${T.length ? `<h3 style="margin-top:18px">Top sharers</h3><div class="card tbl"><table><thead><tr><th>Member</th><th>People who joined</th></tr></thead><tbody>${T.map(t => `<tr><td>${esc(t.name)}<br><span class="muted">${esc(t.email || '')}</span></td><td>${t.joined}</td></tr>`).join('')}</tbody></table></div>` : ''}`; };
+  BIND.shorts = () => { const L = (st.sha && st.sha.items) || [];
+    if ($('shNew')) $('shNew').onclick = () => { st.shEdit = 'new'; render(); };
+    if ($('shX')) $('shX').onclick = () => { st.shEdit = null; render(); };
+    $app.querySelectorAll('[data-shcopy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.shcopy); flash('Link copied.'); } catch (e) { prompt('Copy this link:', b.dataset.shcopy); } render(); });
+    $app.querySelectorAll('[data-shedit]').forEach(b => b.onclick = () => { st.shEdit = b.dataset.shedit; render(); window.scrollTo(0, 0); });
+    $app.querySelectorAll('[data-shtog]').forEach(b => b.onclick = () => { const x = L.find(y => y.id === b.dataset.shtog); run(async () => { await Cloud.rpc('admin_save_short', { p_id: x.id, p_title: x.title, p_caption: x.caption, p_video_path: null, p_poster_url: null, p_sort: x.sort, p_status: x.status === 'archived' ? 'live' : 'archived' }); await loadTab(true); }, x.status === 'archived' ? 'Short is visible again.' : 'Short hidden. Its link no longer plays.'); });
+    if ($('shF')) $('shF').onsubmit = ev => { ev.preventDefault(); const f = $('shF'), vid = $('shVid').files[0], pos = $('shPos').files[0], id = st.shEdit === 'new' ? null : st.shEdit, x = L.find(y => y.id === id) || {};
+      run(async () => { if (!id && !vid) throw new Error('Pick the video file first.');
+        const up = async (file, max) => { if (file.size > max) throw new Error(file.name + ' is too large (limit ' + Math.round(max / 1048576) + ' MB).'); const uid = (await Cloud.session()).user.id;
+          const path = uid + '/' + Date.now() + '-' + file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-'); Cloud.ok(await c.storage.from('shorts').upload(path, file, { contentType: file.type || undefined })); return path; };
+        let vp = null, pu = null;
+        if (vid) { flash('Uploading video… please keep this page open.'); render(); vp = await up(vid, 52428800); }
+        if (pos) pu = c.storage.from('shorts').getPublicUrl(await up(pos, 5242880)).data.publicUrl;
+        await Cloud.rpc('admin_save_short', { p_id: id, p_title: f.t.value, p_caption: f.c.value, p_video_path: vp, p_poster_url: pu, p_sort: parseInt(f.o.value, 10) || 0, p_status: x.status || 'live' });
+        st.shEdit = null; await loadTab(true); }, id ? 'Short saved.' : 'Short uploaded. Copy its link to share it.'); };
+  };
   // ---------- featured speakers ----------
   const spStatus = x => ({ draft: ['Draft', 'off'], pending: ['Waiting for approval', 'wait'], approved: ['Live', 'ok'], rejected: ['Sent back', 'off'], archived: ['Removed', 'off'] }[x] || [x, 'off']);
   const spFile = async (bucket, file, max) => { if (file.size > max) throw new Error(file.name + ' is too large (limit ' + Math.round(max / 1048576) + ' MB).');
@@ -1390,6 +1427,7 @@ ${trialForm()}
       if (st.tab === 'store') st.store = await Cloud.rpc('admin_store_books') || [];
       if (st.tab === 'prayer' && st.church) { const cid = st.church.church_id; const [pl, gv] = await Promise.all([Cloud.rpc('leader_prayers', { p_church: cid }), canName() ? Cloud.rpc('church_giving_info', { p_church: cid }).catch(() => null) : null]); st.prl = pl || []; st.give = gv; }
       if (st.tab === 'speakers' && st.church) { st.spk = await Cloud.rpc('leader_speakers', { p_church: st.church.church_id }) || []; st.spkScopes = await Cloud.rpc('my_speaker_scopes'); }
+      if (st.tab === 'shorts') { const [a, rc] = await Promise.all([Cloud.rpc('admin_shorts'), Cloud.rpc('my_ref_code')]); st.sha = a; st.myRef = rc; }
       if (st.tab === 'speakersadmin') { st.spa = await Cloud.rpc('admin_speakers', { p_view: st.spaView || 'pending' }); }
       if (st.tab === 'prayeradmin') st.pra = await Cloud.rpc('admin_prayers', { p_view: st.praView || 'pending' });
       if (st.tab === 'reviews') st.rv = await Cloud.rpc('admin_reviews', { p_view: st.rvView || 'pending' });
