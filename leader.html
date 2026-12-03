@@ -697,7 +697,16 @@ ${trialForm()}
       <td class="muted">${fDate(t.created_at)}<br>${t.days} free days</td><td>${S[t.status] || esc(t.status)}</td>
       <td class="muted">${t.claimed_at ? `Started ${fDate(t.claimed_at)}${t.trial_until ? `<br>${t.status === 'active' ? 'Ends' : 'Ended'} ${fDate(t.trial_until + 'T12:00:00')}` : ''}` : t.status === 'sent' ? 'Good until ' + fDate(t.expires_at) : ''}</td>
       <td>${t.status === 'sent' || t.status === 'expired' ? `<div class="row" style="flex-wrap:nowrap">${t.via === 'text' ? (isPhone() ? `<button class="btn alt sm" type="button" data-trtx="${t.id}">Text again</button>` : '') : `<button class="btn alt sm" type="button" data-trre="${t.id}">Send again</button>`}${t.status === 'sent' ? `<button class="btn danger sm" type="button" data-trx="${t.id}">Cancel</button>` : ''}</div>` : t.status === 'active' ? `<button class="btn danger sm" type="button" data-trx="${t.id}" data-end="1">End trial</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">No trial passes sent yet.</p>'}</div>`; }
+  { const _mv = VIEWS.members; VIEWS.members = () => { const P = st.pend || [], h = _mv();
+      if (!P.length) return h;
+      const card = `<div class="card" style="border-color:#F1D8A0;background:#FFFBF0"><h3 style="margin:0 0 4px">Waiting for email confirmation (${P.length})</h3>
+        <p class="sub" style="margin:0 0 10px">These people signed up but haven't tapped the link in their confirmation email, so they can't sign in yet and aren't in the member list. Yahoo and AOL often put that email in Spam. Ask them to check there. If you know the person, you can confirm them here and they can sign in right away.</p>
+        <div class="tbl"><table><thead><tr><th>Email</th><th>Signed up</th><th></th></tr></thead><tbody>${P.map(x => `<tr><td><strong>${esc(x.email)}</strong>${x.name ? `<br><span class="muted">${esc(x.name)}</span>` : ''}</td><td class="muted">${fDate(x.created_at)}</td>
+          <td><button class="btn teal sm" type="button" data-pconf="${x.id}" data-e="${esc(x.email)}">Confirm</button></td></tr>`).join('')}</tbody></table></div></div>`;
+      const i = h.indexOf('</p>'); return i >= 0 ? h.slice(0, i + 4) + card + h.slice(i + 4) : card + h; }; }
   BIND.members = () => {
+    $app.querySelectorAll('[data-pconf]').forEach(b => b.onclick = () => { if (!confirm('Confirm ' + b.dataset.e + '? They can sign in right away without the email link. Only do this for someone you know.')) return;
+      run(async () => { await Cloud.rpc('admin_confirm_signup', { p_user: b.dataset.pconf }); st.pend = await Cloud.rpc('admin_pending_signups'); }, b.dataset.e + ' is confirmed. They can sign in now.'); });
     const regen = () => { if (!st.trEdited && $('trM')) { st.trMsg = trialMessage(st.trTpl || 'close', st.trName || '', st.trDays || 14, st.trMode || 'email'); $('trM').value = st.trMsg; } };
     $app.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { st[b.dataset.seg] = b.dataset.v; if (b.dataset.seg === 'trTpl') st.trEdited = false; st.trMsg = null; if (st.trEdited && b.dataset.seg === 'trMode') st.trMsg = $('trM').value; render(); });
     if ($('trE')) $('trE').oninput = e => { st.trEmails = e.target.value; };
@@ -1433,7 +1442,7 @@ ${trialForm()}
       if (st.tab === 'reviews') st.rv = await Cloud.rpc('admin_reviews', { p_view: st.rvView || 'pending' });
       if (st.tab === 'settings') { st.settings = await Cloud.rpc('admin_settings'); try { st.invSet = await Cloud.rpc('admin_invoice_settings'); } catch (e) { st.invSet = {}; } try { st.legal = { docs: await Cloud.rpc('admin_legal_docs') || [] }; } catch (e) { st.legal = { error: errMsg(e) }; } st.stripe = null; Cloud.pay({ action: 'stripe_mode' }).then(r => { st.stripe = r || {}; if (st.tab === 'settings') render(); }).catch(e => { st.stripe = { error: errMsg(e) }; if (st.tab === 'settings') render(); }); }
       if (st.tab === 'nochurch') { const [a, b] = await Promise.all([Cloud.rpc('admin_no_church'), Cloud.rpc('admin_pending_members')]); st.nc = a || []; st.pend = b || []; st.ncSel = new Set(); st.pSel = new Set(); }
-      if (st.tab === 'members') { const [a, t, fm] = await Promise.all([Cloud.rpc('admin_all_members'), Cloud.rpc('admin_trials_v2'), Cloud.rpc('admin_family_summary').catch(() => null)]); st.all = a || []; st.trials = t || []; st.fam = fm; }
+      if (st.tab === 'members') { const [a, t, fm] = await Promise.all([Cloud.rpc('admin_all_members'), Cloud.rpc('admin_trials_v2'), Cloud.rpc('admin_family_summary').catch(() => null)]); st.all = a || []; st.trials = t || []; st.fam = fm; st.pend = await Cloud.rpc('admin_pending_signups').catch(() => []); }
       if (st.tab === 'amdash') st.amo = await Cloud.rpc('am_overview') || [];
       if (st.tab === 'roles') { const [r, ch] = await Promise.all([Cloud.rpc('admin_roles'), Cloud.rpc('admin_all_churches')]); st.roles = r || []; st.allCh = ch || []; }
       if (st.tab === 'churches') st.ams = await Cloud.rpc('church_account_managers') || [];

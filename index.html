@@ -1340,7 +1340,7 @@ class Component extends DCLogic {
       try { const f = await Cloud.rpc('my_family'); if (f) this.setState({ family: f }); } catch (e) {}
       try { const ph = await Cloud.rpc('my_phone'); this.setState({ phone: ph || '' }); } catch (e) {}
       try { if (localStorage.getItem('144p-news-optin') === '1') { await Cloud.rpc('set_my_news_email', { p_on: true }); localStorage.removeItem('144p-news-optin'); } } catch (e) {}
-      try { const R0 = JSON.parse(localStorage.getItem('t4g-ref') || 'null'); if (R0) { if (Date.now() - (R0.at || 0) < 7 * 864e5) await Cloud.rpc('claim_referral', { p_ref: R0.ref || null, p_short: R0.short || null }); localStorage.removeItem('t4g-ref'); } } catch (e) {}
+      try { const R0 = JSON.parse(localStorage.getItem('t4g-ref') || 'null'); if (R0) { if (Date.now() - (R0.at || 0) < 7 * 864e5) await Cloud.rpc('claim_referral', { p_ref: R0.ref || null, p_short: R0.short || null, p_seen_ms: R0.at || Date.now() }); localStorage.removeItem('t4g-ref'); } } catch (e) {}
       try { const sp = await Cloud.rpc('speakers_for_me'); this.setState({ talks: sp || [] }); } catch (e) {}
       try { const [po, gv] = await Promise.all([Cloud.rpc('my_prayer_options'), Cloud.rpc('my_church_giving').catch(() => null)]); this.setState({ prOpts: po, giving: gv }); } catch (e) {}
       try { const rv = await Cloud.rpc('my_review_state'); this.setState({ rvState: rv }); if (rv && this.pendingHash) { const h = this.pendingHash; this.pendingHash = null; this.openReviewish(h); } } catch (e) {}
