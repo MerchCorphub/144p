@@ -865,6 +865,32 @@ html,body{width:100%;min-height:100%}
       <sc-if value="{{ hasSupport }}" hint-placeholder-val="{{ false }}"><a href="mailto:{{ supportEmail }}?subject=Question%20about%20the%20144(P)%20Plan%20app" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;background:#123C56;color:#FFFFFF;font-size:16px;font-weight:600;text-decoration:none"><i class="icon-mail"></i>Email us: {{ supportEmail }}</a></sc-if>
     </div>
   </sc-if>
+  <sc-if value="{{ isShorts }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="19 Shorts" style="display:flex;flex-direction:column;gap:12px">
+      <div style="background:#123C56;color:#FFFFFF;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:700">Share a short, invite a friend</span><span style="font-size:14px;line-height:1.45;color:#DCE7ED">Text a short to someone. When it ends, they can join the Time4God Challenge free, and they’re linked to you.</span><span style="font-size:14px;font-weight:700;color:#F2C94C;margin-top:4px">{{ shJoinedText }}</span></div>
+      <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="background:#FBEAE7;color:#8A2E22;border-radius:12px;padding:12px 14px;font-size:14px">{{ err }}</div></sc-if>
+      <sc-if value="{{ shLoading }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#6A7A84">Loading…</div></sc-if>
+      <sc-if value="{{ shEmpty }}" hint-placeholder-val="{{ false }}"><div style="background:#FFFFFF;border:1px solid #E1E7EA;border-radius:16px;padding:16px;font-size:15px;color:#3F5260">No shorts yet. Check back soon.</div></sc-if>
+      <sc-for list="{{ shItems }}" as="v" hint-placeholder-count="2">
+        <div style="background:#FFFFFF;border:1px solid #E1E7EA;border-radius:16px;padding:12px;display:flex;gap:12px">
+          <button onClick="{{ v.watch }}" aria-label="Watch {{ v.title }}" style="flex:none;width:84px;height:140px;border-radius:12px;border:none;padding:0;cursor:pointer;background:#123C56;position:relative;overflow:hidden">
+            <sc-if value="{{ v.hasPoster }}" hint-placeholder-val="{{ false }}"><img src="{{ v.poster }}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if>
+            <sc-if value="{{ v.noPoster }}" hint-placeholder-val="{{ true }}"><video src="{{ v.thumb }}" muted="{{ true }}" playsInline="{{ true }}" preload="metadata" style="width:100%;height:100%;object-fit:cover"></video></sc-if>
+            <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:26px;text-shadow:0 1px 4px #0008">▶</span>
+          </button>
+          <div style="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1">
+            <span style="font-size:15px;font-weight:700;line-height:1.3">{{ v.title }}</span>
+            <sc-if value="{{ v.hasCaption }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#6A7A84;line-height:1.4">{{ v.caption }}</span></sc-if>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto">
+              <button onClick="{{ v.share }}" style="border:none;border-radius:10px;min-height:44px;padding:0 14px;background:#075D61;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer">Share by text</button>
+              <button onClick="{{ v.copy }}" style="border:1px solid #CBD5DA;border-radius:10px;min-height:44px;padding:0 12px;background:#FFFFFF;color:#173344;font-size:14px;font-weight:600;cursor:pointer">Copy link</button>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ isListen }}" hint-placeholder-val="{{ false }}">
     <div data-screen-label="18 Listen" style="display:flex;flex-direction:column;gap:12px">
       <div style="font-size:15px;line-height:1.5;color:#3F5260">Talks from guest speakers and your church. Time you spend listening counts as <strong>Listening</strong> in your 144(P) Plan.</div>
@@ -1218,6 +1244,7 @@ const HELP = {
   notifications: ['Reminders', [H('Daily reminder:', 'a phone or computer notification at the time you pick, even when the app is closed. On iPhone, add the app to your Home Screen first.'), H('Email reminder:', 'the same reminder by email.'), H('Each reminder shows', 'yesterday’s minutes, your streak, this week’s chapter and how your challenge is going.'), H('Messages', 'from your church leaders arrive the same way.')]],
   privacy: ['Privacy and church view', [H('Your statement is yours.', 'Only you see your deposits, notes and balances.'), H('What leaders see:', 'your name, approval status, group, and minutes in challenges. Never your notes or reflections.')]],
   about: ['About The 144(P) Plan', [H('144 minutes a day', 'is a tithe of your time, 10% of each day, given to God.'), H('The plan', 'goes with the book What Will You Give Today? by C.P. Parker.')]],
+  shorts: ['Shorts to share', [H('Share by text:', 'opens your phone’s share menu with a link to the short.'), H('When it ends:', 'the person sees a Join free button for the Time4God Challenge.'), H('Credit:', 'your link carries your code, so people who join from it are linked to you. The count shows at the top.')]],
   listen: ['Listen', [H('Featured speaker:', 'a new guest talk chosen by the time4god team.'), H('Church talks:', 'messages your church or group shares with its members.'), H('Your time:', 'minutes you listen to an uploaded talk are added to your Listening deposits when you pause or finish. For linked talks, tap Add when you’re done.'), H('Members only:', 'some talks need a paid seat or your church’s membership.')]],
   prayer: ['Prayer requests', [H('Tabs:', 'see requests from your church, your group, people who asked you directly, and all members. Mine shows your own.'), H('Pray now:', 'starts a prayer timer. When you tap Done praying, the minutes are added to your Prayer deposits.'), H('I prayed:', 'lets the person know someone prayed. They see how many, never who.'), H('Report:', 'tells the time4god team about a request that doesn’t belong.')]],
   prayerNew: ['Ask for prayer', [H('Group, church or sponsor:', 'shows right away to those people only.'), H('All members:', 'the time4god team approves it first. You can hide your name.'), H('Urgent:', 'pins it to the top and emails the prayer team or your church leaders.'), H('Closes after 30 days:', 'you can keep it open longer or mark it answered.')]],
@@ -1251,6 +1278,7 @@ class Component extends DCLogic {
     try { const st0 = new URLSearchParams(location.search).get('start'); if ((st0 === 'register' || st0 === 'signin') && this.state.screen === 'welcome') this.setState({ screen: st0, form: {} }); } catch (e) {}
     try { if (window.Cloud && Cloud.rpc) Cloud.rpc('public_pricing').then(p => this.setState({ pricing: p })).catch(() => {}); } catch (e) {}
     try { if (window.Cloud && Cloud.rpc) Cloud.rpc('public_reviews', { p_limit: 1 }).then(r => this.setState({ pubRating: r })).catch(() => {}); } catch (e) {}
+    try { const q0 = new URLSearchParams(location.search), rf = q0.get('ref'), sh = q0.get('short'); if (rf || sh) localStorage.setItem('t4g-ref', JSON.stringify({ ref: rf || '', short: sh || '', at: Date.now() })); } catch (e) {}
     try { if (['#review', '#feedback', '#prayer'].includes(location.hash)) { this.pendingHash = location.hash.slice(1); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
     try { if (window.Cloud && Cloud.rpc) Cloud.rpc('public_contact').then(c => this.setState({ supportEmail: (c && c.support_email) || '' })).catch(() => {}); } catch (e) {}
     this.onOnline = () => this.cloudRefresh(); window.addEventListener('online', this.onOnline);
@@ -1312,6 +1340,7 @@ class Component extends DCLogic {
       try { const f = await Cloud.rpc('my_family'); if (f) this.setState({ family: f }); } catch (e) {}
       try { const ph = await Cloud.rpc('my_phone'); this.setState({ phone: ph || '' }); } catch (e) {}
       try { if (localStorage.getItem('144p-news-optin') === '1') { await Cloud.rpc('set_my_news_email', { p_on: true }); localStorage.removeItem('144p-news-optin'); } } catch (e) {}
+      try { const R0 = JSON.parse(localStorage.getItem('t4g-ref') || 'null'); if (R0) { if (Date.now() - (R0.at || 0) < 7 * 864e5) await Cloud.rpc('claim_referral', { p_ref: R0.ref || null, p_short: R0.short || null }); localStorage.removeItem('t4g-ref'); } } catch (e) {}
       try { const sp = await Cloud.rpc('speakers_for_me'); this.setState({ talks: sp || [] }); } catch (e) {}
       try { const [po, gv] = await Promise.all([Cloud.rpc('my_prayer_options'), Cloud.rpc('my_church_giving').catch(() => null)]); this.setState({ prOpts: po, giving: gv }); } catch (e) {}
       try { const rv = await Cloud.rpc('my_review_state'); this.setState({ rvState: rv }); if (rv && this.pendingHash) { const h = this.pendingHash; this.pendingHash = null; this.openReviewish(h); } } catch (e) {}
@@ -1338,6 +1367,12 @@ class Component extends DCLogic {
   audit(db, type, rt, rid, meta) { db.audit.push({ id: uid(), actor: db.session, type, recordType: rt, recordId: rid, at: Date.now(), meta: meta || null }); }
   openReviewish(h) { if (h === 'feedback') return this.go('feedback', { fb: '' }); if (h === 'prayer') return this.openPrayer();
     this.go('review', { rvd: null, rvDone: false }); }
+  async openShorts() { this.go('shorts', { shorts: null }); try { this.setState({ shorts: await Cloud.rpc('shorts_for_me') }); } catch (e) { this.setState({ shorts: { items: [], joined: 0 }, err: 'Shorts couldn’t load. Please try again.' }); } }
+  shortLink(v) { const S = this.state.shorts || {}; return location.origin + '/watch.html?v=' + encodeURIComponent(v.slug) + (S.ref ? '&r=' + encodeURIComponent(S.ref) : ''); }
+  async shareShort(v) { const url = this.shortLink(v), u = this.me(), text = (u && u.first ? u.first + ' shared this with you: ' : '') + v.title + ' — watch (under a minute), then join the Time4God Challenge free.';
+    if (navigator.share) { try { await navigator.share({ title: v.title, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    location.href = 'sms:?&body=' + encodeURIComponent(text + ' ' + url); }
+  async copyShort(v) { const url = this.shortLink(v); try { await navigator.clipboard.writeText(url); this.flash('Link copied. Paste it in a text or post.'); } catch (e) { window.prompt('Copy this link:', url); } }
   openListen(id) { this.go('listen', { lsOpen: id || null, lsLog: null }); if (id) this.openTalk(id); Cloud.rpc('speakers_for_me').then(sp => this.setState({ talks: sp || [] })).catch(() => {}); }
   async openTalk(id) { this.flushListen(); this.setState({ lsOpen: id, lsLog: null }); const t = (this.state.talks || []).find(x => x.id === id);
     if (t && t.kind === 'upload' && t.audio_path && !(this.state.lsUrls || {})[id]) {
@@ -1605,7 +1640,7 @@ class Component extends DCLogic {
     const reflKey = `${u.id}|${wStart(curWeek)}`, refl = db.reflections[reflKey] || db.reflections[`${u.id}|${wStart(curWeek - 1)}`];
 
     // ---- header / nav ----
-    const titles = { statement: s.period === 'week' ? 'Weekly Statement' : s.period === 'month' ? 'Monthly Statement' : 'Year-to-Date Statement', deposit: s.dep && s.dep.editId ? 'Edit Deposit' : 'Make a Deposit', history: 'Deposit History', detail: 'Deposit Details', journey: 'From Starter to Standard', milestones: 'Progress & Milestones', balance: 'My Balance', redeem: 'Redemption Options', redeemDetail: 'Redemption Detail', redemptions: 'My Redemptions', notes: 'My Notes', more: 'More', account: 'My Account', plan: 'My Giving Plan', notifications: 'Notifications', privacy: 'Privacy & Church View', about: 'About The 144(P) Plan', help: 'Help & Support', install: 'Install the App', review: 'Rate & Review', feedback: 'Tell Us How to Improve', prayer: 'Prayer Requests', prayerNew: 'Ask for Prayer', listen: 'Listen' };
+    const titles = { statement: s.period === 'week' ? 'Weekly Statement' : s.period === 'month' ? 'Monthly Statement' : 'Year-to-Date Statement', deposit: s.dep && s.dep.editId ? 'Edit Deposit' : 'Make a Deposit', history: 'Deposit History', detail: 'Deposit Details', journey: 'From Starter to Standard', milestones: 'Progress & Milestones', balance: 'My Balance', redeem: 'Redemption Options', redeemDetail: 'Redemption Detail', redemptions: 'My Redemptions', notes: 'My Notes', more: 'More', account: 'My Account', plan: 'My Giving Plan', notifications: 'Notifications', privacy: 'Privacy & Church View', about: 'About The 144(P) Plan', help: 'Help & Support', install: 'Install the App', review: 'Rate & Review', feedback: 'Tell Us How to Improve', prayer: 'Prayer Requests', prayerNew: 'Ask for Prayer', listen: 'Listen', shorts: 'Shorts to Share' };
     const navMap = { home: 'home', statement: 'statement', notes: 'statement', deposit: 'deposit', balance: 'balance', redeem: 'balance', redeemDetail: 'balance', redemptions: 'balance' };
     const activeNav = navMap[scr] || 'more';
     const navItems = [['home', 'Home', 'icon-house'], ['deposit', 'Deposit', 'icon-circle-plus'], ['statement', 'Statement', 'icon-file-text'], ['balance', 'Redeem', 'icon-gift'], ['more', 'More', 'icon-ellipsis']].map(([k, label, icon]) => ({
@@ -1704,7 +1739,7 @@ class Component extends DCLogic {
       isHome: scr === 'home', isDeposit: scr === 'deposit', isStatement: scr === 'statement', isHistory: scr === 'history', isDetail: scr === 'detail',
       isJourney: scr === 'journey', isMilestones: scr === 'milestones', isBalance: scr === 'balance', isRedeem: scr === 'redeem', isRedeemDetail: scr === 'redeemDetail',
       isRedemptions: scr === 'redemptions', isNotes: scr === 'notes', isMore: scr === 'more', isAccount: scr === 'account', isPlan: scr === 'plan',
-      isNotifications: scr === 'notifications', isPrivacy: scr === 'privacy', isAbout: scr === 'about', isHelp: scr === 'help', isReview: scr === 'review', isPrayer: scr === 'prayer', isListen: scr === 'listen', isPrayerNew: scr === 'prayerNew', isFeedback: scr === 'feedback',
+      isNotifications: scr === 'notifications', isPrivacy: scr === 'privacy', isAbout: scr === 'about', isHelp: scr === 'help', isReview: scr === 'review', isPrayer: scr === 'prayer', isListen: scr === 'listen', isShorts: scr === 'shorts', isPrayerNew: scr === 'prayerNew', isFeedback: scr === 'feedback',
       hdrHome: scr === 'home', hdrInner: scr !== 'home', hdrTitle: titles[scr] || '',
       openHelp: () => this.setState({ help: scr === 'balance' ? 'balance_screen' : HELP[scr] ? scr : 'home' }),
       helpWeek: () => this.setState({ help: 'week' }), helpBalance: () => this.setState({ help: 'balance' }),
@@ -1822,10 +1857,16 @@ class Component extends DCLogic {
         { title: 'My records', items: [['My Statements', 'icon-file-text', () => this.go('statement', { stWeek: null })], ['Deposit History', 'icon-history', () => this.go('history')], ['My Notes', 'icon-notebook-pen', () => openNotes(curWeek)], ['My Balance', 'icon-infinity', () => this.go('balance')], ['My Redemptions', 'icon-coins', () => this.go('redemptions')], ['Progress & Milestones', 'icon-flag', () => this.go('milestones')], ['Starter to Standard', 'icon-map', () => this.go('journey')]] },
         { title: 'The Book', items: [['Get the Study Book', 'icon-tag', () => this.leave('access.html')], ['Read the Book', 'icon-book-open', () => this.leave('read.html')], ['Bookstore', 'icon-shopping-bag', () => this.leave('bookstore.html')], ['Join My Church', 'icon-church', () => this.go('account', { acct: null })], ['Time4God Challenge', 'icon-flag', () => this.leave('challenges.html')], ['Leader Console', 'icon-users', () => this.leave('leader.html')]] },
         { title: 'About', items: [['Privacy & Church View', 'icon-shield-check', () => this.go('privacy')], ['About The 144(P) Plan', 'icon-info', () => this.go('about')], ['How the App Works', 'icon-sprout', () => { try { localStorage.removeItem(TOUR_KEY); } catch (e) {} this.setState({ tourHidden: false }); this.tab('home'); }], ['Help & Support', 'icon-circle-help', () => this.go('help')], ['Install the App', 'icon-download', () => this.go('install')]] },
-        ...(u.cloud ? [{ title: 'Listen, Pray & Give', items: [['Listen to Speakers', 'icon-headphones', () => this.openListen()], ['Prayer Requests' + (s.prOpts && s.prOpts.new_count ? ' (' + s.prOpts.new_count + ' new)' : ''), 'icon-hand-heart', () => this.openPrayer()], ['Ask for Prayer', 'icon-message-circle-heart', () => this.go('prayerNew', { pn: { body: '' } })], ...(s.giving && s.giving.url ? [['Give to ' + s.giving.church, 'icon-heart-handshake', () => window.open(s.giving.url, '_blank', 'noopener')]] : [])] }] : []),
+        ...(u.cloud ? [{ title: 'Listen, Pray & Give', items: [['Listen to Speakers', 'icon-headphones', () => this.openListen()], ['Shorts to Share', 'icon-clapperboard', () => this.openShorts()], ['Prayer Requests' + (s.prOpts && s.prOpts.new_count ? ' (' + s.prOpts.new_count + ' new)' : ''), 'icon-hand-heart', () => this.openPrayer()], ['Ask for Prayer', 'icon-message-circle-heart', () => this.go('prayerNew', { pn: { body: '' } })], ...(s.giving && s.giving.url ? [['Give to ' + s.giving.church, 'icon-heart-handshake', () => window.open(s.giving.url, '_blank', 'noopener')]] : [])] }] : []),
         { title: 'Feedback', items: [['Member Reviews', 'icon-star', () => this.leave('reviews.html')], ...(u.cloud && s.rvState && (s.rvState.review_open || s.rvState.review) ? [[s.rvState.review ? 'My Review' : 'Write a Review', 'icon-message-square-heart', () => this.openReviewish('review')]] : []), ['Tell Us How to Improve', 'icon-lightbulb', () => this.go('feedback', { fb: s.fb || '' })]] },
       ].map(g => ({ title: g.title, items: g.items.map(([label, icon, open]) => ({ label, icon, open })) })),
       openAccount: () => this.go('account', { acct: null }), signOut: () => this.signOut(),
+      // ---- shorts to share ----
+      ...(() => { const S = s.shorts;
+        return { shLoading: scr === 'shorts' && !S, shEmpty: !!S && !(S.items || []).length,
+          shJoinedText: S ? (S.joined ? S.joined + (S.joined == 1 ? ' person has' : ' people have') + ' joined from your shares. Thank you!' : 'No one has joined from your shares yet. Send your first one!') : '',
+          shItems: ((S && S.items) || []).map(v => ({ title: v.title, caption: v.caption || '', hasCaption: !!v.caption, poster: v.poster || '', hasPoster: !!v.poster, noPoster: !v.poster, thumb: v.video + '#t=1',
+            watch: () => window.open(this.shortLink(v), '_blank', 'noopener'), share: () => this.shareShort(v), copy: () => this.copyShort(v) })) }; })(),
       // ---- featured speakers / Listen ----
       ...(() => {
         const T = u.cloud ? (s.talks || null) : null, ft = T && T.find(t => t.featured);
