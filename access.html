@@ -171,12 +171,14 @@ ul.ticks li:before{content:'✓';position:absolute;left:4px;top:6px;color:#0E7A5
     $('signOut').hidden = !st.me;
     const p = st.price || {}, a = st.acc;
     const fam = st.fam || {}, famCovered = !!(fam.parent && fam.parent.covered);
-    const covered = a && (a.church_covers || a.seat || a.admin || famCovered);
+    const free = !!(p.free || (a && a.free_mode));
+    const covered = a && (free || a.church_covers || a.seat || a.admin || famCovered);
     const guest = a && !covered && a.guest_active, keep = a && !covered && a.keep_going_price != null;
     const trial = a && !covered && !guest && a.trial_active, trialOver = a && !covered && !guest && !a.trial_active && a.trial_until;
     let status = '';
     if (st.me && a) {
-      if (a.admin) status = `<div class="status yes"><strong>You have full access</strong> as the platform admin.</div>`;
+      if (free && !a.admin) status = `<div class="status yes"><strong>time4god is free for everyone.</strong> The full study book, challenges, prayer and speakers are all included. Ads from our sponsors keep it free.</div>`;
+      else if (a.admin) status = `<div class="status yes"><strong>You have full access</strong> as the platform admin.</div>`;
       else if (famCovered && !a.seat && !a.church_covers) status = `<div class="status yes"><strong>${esc(fam.parent.name)}’s membership covers your study book.</strong> Nothing to pay. Your parent or guardian can see the time you record, your challenges, and your notes and reflections.</div>`;
       else if (a.seat) status = `<div class="status yes"><strong>You have the study book.</strong>${a.seat_expires ? ` Your access runs through ${esc(fDate(a.seat_expires))}.` : ''}</div>`;
       else if (guest) status = `<div class="status yes"><strong>${a.guest_from ? esc(a.guest_from) + ' gave you a seat.' : 'You have a guest seat.'}</strong> The full study book is yours through ${esc(fDate(a.guest_until + 'T12:00:00'))}, the last day of your challenge.</div>`;
@@ -197,9 +199,9 @@ ul.ticks li:before{content:'✓';position:absolute;left:4px;top:6px;color:#0E7A5
       ${!st.me && st.trial && !st.trial.ok ? `<div class="err">${esc(st.trial.reason || 'This invitation isn’t available.')}</div>` : ''}
       <div class="card"><strong>Free with your account</strong>
         <ul class="ticks"><li>Log the time you give to God each day</li><li>Daily reminders and your streak</li><li>Take part in the Time4God Challenge</li></ul></div>
-      <div class="card"><strong>The study book in the app</strong>
+      ${free ? `<div class="card"><strong>Free: the study book in the app</strong><ul class="ticks"><li><em>What Will You Give Today?</em>, one chapter each week for 12 weeks</li><li>Weekly journal pages and checkpoints</li><li>Listen to any chapter read aloud</li><li>Challenges, prayer requests and featured speakers</li></ul></div>` : `<div class="card"><strong>The study book in the app</strong>
         <div style="display:flex;align-items:baseline;gap:8px;margin-top:10px"><span class="price">${esc(money(p.individual))}</span><span class="per">one payment · one year · tax included</span></div>
-        <ul class="ticks"><li><em>What Will You Give Today?</em>, one chapter each week for 12 weeks</li><li>Weekly journal pages and checkpoints</li><li>Listen to any chapter read aloud</li><li><strong>Up to ${esc(String((st.fam && st.fam.guest_max) || 4))} guest seats a year.</strong> When someone accepts your Time4God Challenge, they get the study book free for that challenge</li><li><strong>Free teen accounts.</strong> Parents can add up to 2 teens (ages 13 to 17) with their own login, at no extra cost</li></ul></div>`;
+        <ul class="ticks"><li><em>What Will You Give Today?</em>, one chapter each week for 12 weeks</li><li>Weekly journal pages and checkpoints</li><li>Listen to any chapter read aloud</li><li><strong>Up to ${esc(String((st.fam && st.fam.guest_max) || 4))} guest seats a year.</strong> When someone accepts your Time4God Challenge, they get the study book free for that challenge</li><li><strong>Free teen accounts.</strong> Parents can add up to 2 teens (ages 13 to 17) with their own login, at no extra cost</li></ul></div>`}`;
     if (!st.me) {
       html += `<button class="btn teal" type="button" data-auth="register">Create your free account</button><button class="btn alt" type="button" data-auth="signin">Sign in</button>
         <p class="sub" style="margin-top:12px">After you sign in, come back here to get the study book.</p>`;
@@ -222,7 +224,7 @@ ul.ticks li:before{content:'✓';position:absolute;left:4px;top:6px;color:#0E7A5
       html += familyCard();
     }
     html += `<div class="card"><strong>Want a printed copy?</strong><p class="sub" style="margin:6px 0 0">Order the paperback, or another book by C.P. Parker, from our Bookstore. Amazon or IngramSpark prints and ships it to you.</p><a class="btn alt" href="bookstore.html">Visit the Bookstore</a></div>`;
-    html += `<div class="card"><strong>Do you lead a church or a group?</strong><p class="sub" style="margin:6px 0 0">Register your church or group, get a join code for your members, and buy study book seats for everyone${p.church_top_rate != null ? ` (${esc(money(p.church_top_rate))} a seat, less for larger churches)` : ''}.</p>
+    html += `<div class="card"><strong>Do you lead a church or a group?</strong><p class="sub" style="margin:6px 0 0">Register your church or group, get a join code for your members${free ? ', and everyone gets the study book free' : ', and buy study book seats for everyone'}${p.church_top_rate != null ? ` (${esc(money(p.church_top_rate))} a seat, less for larger churches)` : ''}.</p>
       <div class="two" style="margin-top:12px"><a class="btn alt" href="church-signup.html" style="margin-top:0">Church leaders</a><a class="btn alt" href="leaders.html?as=group" style="margin-top:0">Group leaders</a></div></div>`;
     if (st.support) html += `<p class="sub" style="margin-top:14px;text-align:center">Questions? Email <a href="mailto:${esc(st.support)}">${esc(st.support)}</a></p>`;
     $app.innerHTML = html;

@@ -1265,7 +1265,10 @@ ${trialForm()}
         <label style="margin-top:10px">Picture (optional, square works best, up to 5 MB)</label><input type="file" id="spnImg" accept="image/jpeg,image/png,image/webp,image/gif">
         <fieldset style="border:1px solid #E1E7EA;border-radius:10px;padding:10px 12px;margin-top:10px"><legend style="font-weight:700;padding:0 4px">Where it shows</legend>${PLC.map(([k, t]) => `<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="pl" value="${k}" ${pl.includes(k) ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>
         <div class="row" style="gap:8px;margin-top:12px"><button class="btn teal" type="submit">Save</button><button class="btn alt" type="button" id="spnX">Cancel</button></div></form>` : '<button class="btn teal" type="button" id="spnNew">+ Add a sponsor ad</button>';
-    return `<h2>Sponsors & ads</h2><p class="sub">Ads show only to <strong>free adult accounts</strong>, never to members with a paid seat or church license, leaders, or teens. Right now <strong>${R.audience}</strong> member${R.audience == 1 ? '' : 's'} would see ads. Your sponsors show first; Google AdSense (if turned on) fills a slot only when no sponsor is running. No ads appear in Prayer, the study book or reflections.</p>
+    const fm = `<div class="card" style="${st.freeMode ? 'border-color:#BFE2DC;background:#F2FAF8' : ''}"><h3 style="margin:0 0 4px">Free app: ${st.freeMode ? 'ON' : 'OFF'}</h3>
+        <p class="sub" style="margin:0 0 10px">${st.freeMode ? 'Every member has the full study book and every feature, churches have Church Tools with no seat limit, checkout is turned off, and every adult member sees ads. Teens never see ads.' : 'Members need a seat or church license for the study book, checkout is on, and only free accounts see ads.'}</p>
+        <button class="btn ${st.freeMode ? 'alt' : 'teal'} sm" type="button" id="fmT">${st.freeMode ? 'Turn free app off (go back to paid seats)' : 'Make the app free'}</button></div>`;
+    return `<h2>Sponsors & ads</h2>${fm}<p class="sub">${st.freeMode ? 'Ads show to <strong>every adult member</strong> (never teens).' : 'Ads show only to <strong>free adult accounts</strong>, never to members with a paid seat or church license, leaders, or teens.'} Right now <strong>${R.audience}</strong> member${R.audience == 1 ? '' : 's'} would see ads. Your sponsors show first; Google AdSense (if turned on) fills a slot only when no sponsor is running. No ads appear in Prayer, the study book or reflections.</p>
       ${form}
       <div style="margin-top:14px">${L.length ? `<div class="card tbl"><table><thead><tr><th>Sponsor</th><th>Where</th><th>Dates</th><th>Views</th><th>Taps</th><th></th></tr></thead><tbody>${L.map(x => `<tr style="${x.status !== 'live' ? 'opacity:.6' : ''}">
           <td style="display:flex;gap:10px;align-items:center">${x.image_url ? `<img src="${esc(x.image_url)}" alt="" width="40" height="40" style="border-radius:6px;object-fit:cover">` : ''}<span><strong>${esc(x.name)}</strong><br><span class="muted">${esc(x.headline)}</span>${x.status === 'paused' ? ' <span class="pill off">Paused</span>' : ''}</span></td>
@@ -1278,6 +1281,8 @@ ${trialForm()}
         <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px"><input type="checkbox" name="on" ${R.adsense_on ? 'checked' : ''}> Turn AdSense on</label>
         <button class="btn teal" type="submit" style="margin-top:10px">Save AdSense settings</button></form>`; };
   BIND.sponsors = () => { const L = (st.spn && st.spn.items) || [];
+    if ($('fmT')) $('fmT').onclick = () => { const on = !st.freeMode; if (!confirm(on ? 'Make time4god free for everyone? Checkout turns off and all adult members see ads.' : 'Turn the free app off? Members will need a seat or church license again for the study book, and checkout turns back on.')) return;
+      run(async () => { await Cloud.rpc('admin_set_free_mode', { p_on: on }); await loadTab(true); }, on ? 'time4god is free for everyone.' : 'Free app is off. Paid seats are back.'); };
     if ($('spnNew')) $('spnNew').onclick = () => { st.spnEdit = 'new'; render(); };
     if ($('spnX')) $('spnX').onclick = () => { st.spnEdit = null; render(); };
     $app.querySelectorAll('[data-spne]').forEach(b => b.onclick = () => { st.spnEdit = b.dataset.spne; render(); window.scrollTo(0, 0); });
@@ -1476,7 +1481,7 @@ ${trialForm()}
       if (st.tab === 'store') st.store = await Cloud.rpc('admin_store_books') || [];
       if (st.tab === 'prayer' && st.church) { const cid = st.church.church_id; const [pl, gv] = await Promise.all([Cloud.rpc('leader_prayers', { p_church: cid }), canName() ? Cloud.rpc('church_giving_info', { p_church: cid }).catch(() => null) : null]); st.prl = pl || []; st.give = gv; }
       if (st.tab === 'speakers' && st.church) { st.spk = await Cloud.rpc('leader_speakers', { p_church: st.church.church_id }) || []; st.spkScopes = await Cloud.rpc('my_speaker_scopes'); }
-      if (st.tab === 'sponsors') st.spn = await Cloud.rpc('admin_sponsors');
+      if (st.tab === 'sponsors') { st.spn = await Cloud.rpc('admin_sponsors'); try { st.freeMode = !!(await Cloud.rpc('public_pricing')).free; } catch (e) {} }
       if (st.tab === 'shorts') { const [a, rc] = await Promise.all([Cloud.rpc('admin_shorts'), Cloud.rpc('my_ref_code')]); st.sha = a; st.myRef = rc; }
       if (st.tab === 'speakersadmin') { st.spa = await Cloud.rpc('admin_speakers', { p_view: st.spaView || 'pending' }); }
       if (st.tab === 'prayeradmin') st.pra = await Cloud.rpc('admin_prayers', { p_view: st.praView || 'pending' });
