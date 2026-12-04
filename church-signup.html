@@ -187,8 +187,9 @@ input.big{font-size:22px;font-weight:700;text-align:center;max-width:220px}
   const invoiceOk = () => st.opts && st.opts.invoice_min != null && total() >= Number(st.opts.invoice_min);
 
   function progress(s) {
-    const order = ['account', 'register', 'seats', 'checkout'], i = s === 'done' ? 4 : order.indexOf(s);
-    const names = ['Account', 'Register', 'Seats', 'Checkout'];
+    const fr = !!(st.price && st.price.free);
+    const order = fr ? ['account', 'register', 'done'] : ['account', 'register', 'seats', 'checkout'], i = s === 'done' ? (fr ? 2 : 4) : order.indexOf(s);
+    const names = fr ? ['Account', 'Register', 'Ready'] : ['Account', 'Register', 'Seats', 'Checkout'];
     return `<ol class="prog" aria-label="Sign-up steps">${names.map((n, k) => `<li class="${k < i ? 'done' : k === i ? 'on' : ''}" ${k === i ? 'aria-current="step"' : ''}>${n}</li>`).join('')}</ol>`;
   }
 
@@ -202,7 +203,7 @@ input.big{font-size:22px;font-weight:700;text-align:center;max-width:220px}
   function vRegister() {
     const c = (st.su && st.su.church) || {}, w = word();
     return `<form class="card" id="rf"><strong>Step 2 · Register your ${w}</strong>
-      <p class="sub">This is what goes on your invoice. We review every ${w} before members can join, usually within a day. You can buy seats right after this step, while you wait.</p>
+      <p class="sub">This is what goes on your invoice. We review every ${w} before members can join, usually within a day.${st.price && st.price.free ? ' It’s free: every member gets the study book, with no seats to buy.' : ' You can buy seats right after this step, while you wait.'}</p>
       ${st.su && st.su.church ? '' : `<label class="choice" style="margin-top:12px"><input type="radio" name="kind" value="church" ${st.kind === 'church' ? 'checked' : ''}><div><strong>A church</strong><span>A congregation with its own members.</span></div></label>
       <label class="choice"><input type="radio" name="kind" value="group" ${st.kind === 'group' ? 'checked' : ''}><div><strong>An independent group</strong><span>A home Bible study, workplace or family group without a church in the app.</span></div></label>`}
       ${fld('cn', w === 'group' ? 'Group name' : 'Church name', c.name, { ph: w === 'group' ? 'Thursday Night Bible Study' : 'Mount Moriah Baptist Church', max: 100, ac: 'organization' })}
@@ -278,7 +279,7 @@ input.big{font-size:22px;font-weight:700;text-align:center;max-width:220px}
     return `<div class="card"><strong>${esc(c.name)}</strong>
       <ul class="tl">
         <li><span class="ic y">✓</span><div><strong>Registered</strong><br><span class="sub" style="font-size:14px">Bill to ${esc(c.contact || '')} · ${esc(c.billing_email || '')}</span></div></li>
-        <li>${paid ? `<span class="ic y">✓</span><div><strong>Paid · ${nf(L.seats)} seats</strong><br><span class="sub" style="font-size:14px">Good through ${fDate(L.expires_at)}</span></div>`
+        <li>${st.price && st.price.free ? `<span class="ic y">✓</span><div><strong>Free for ${esc(c.name)}</strong><br><span class="sub" style="font-size:14px">No seats to buy. Every approved member gets the full study book.</span></div>` : paid ? `<span class="ic y">✓</span><div><strong>Paid · ${nf(L.seats)} seats</strong><br><span class="sub" style="font-size:14px">Good through ${fDate(L.expires_at)}</span></div>`
           : `<span class="ic w">$</span><div><strong>Invoice ${esc(oi.number)} · ${money(oi.amount)} due ${fDate(oi.due_date)}</strong><br><span class="sub" style="font-size:14px">We emailed it to ${esc(c.billing_email || 'you')}. Pay online, by check or by wire. Your seats turn on when the payment is received.</span>
             ${oi.url ? `<br><a class="btn teal" style="width:auto;min-height:42px;margin-top:8px" href="${esc(oi.url)}" target="_blank" rel="noopener">Pay online now</a>` : ''}</div>`}</li>
         <li>${approved ? `<span class="ic y">✓</span><div><strong>Approved</strong><br><span class="sub" style="font-size:14px">Your join code is <strong>${esc(c.code)}</strong>. Share it with your members.</span></div>`

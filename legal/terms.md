@@ -35,6 +35,10 @@ The Service is an encouragement and study tool. It is not a church, a ministry l
 - One person per account. Do not share, sell or transfer your account or your seat.
 - We may refuse, suspend or close accounts that break these Terms, put others at risk, or harm the Service.
 
+## 3A. The Service is currently free
+
+**Right now the Service is free for everyone.** Every account has the full study book in the app and all member features, and churches and groups use Church Tools at no cost, with no seat limits. Ads from sponsors (and, where turned on, from Google) pay for the free Service; see Section 15C. While the Service is free, nothing can be bought in the app, and the seat, price and invoice terms in Sections 4 through 9 apply only to purchases made before the change or if we bring paid access back. If we do, we will tell you before anything costs money, and nothing will be charged without your agreement. Seats bought before the Service became free are not refunded; their holders keep everything they paid for, now at no further cost.
+
 ## 4. Types of membership
 
 The Service shows one of these labels on each account. Features and access depend on the label.
@@ -142,7 +146,7 @@ The Service offers Christian encouragement, Scripture and study material. It doe
 
 ## 15C. Ads and sponsors
 
-- Free accounts may see sponsor ads and, where turned on, ads from Google. Paid and church-license members do not.
+- While the Service is free, every adult member may see sponsor ads and, where turned on, ads from Google. Teen accounts never see ads.
 - Sponsors are responsible for their own offers, products and websites. An ad in the app is not an endorsement by Merch Corporation.
 
 ## 15B. Speaker talks

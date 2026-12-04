@@ -62,7 +62,7 @@ Belonging to a church, taking part in a faith study or recording time spent in p
 
 ## 4A. Ads
 
-- **Who sees ads:** only free adult accounts. Members with a paid seat or a church license, church leaders, and teen accounts never see ads.
+- **Who sees ads:** while time4god is free, every adult member may see ads. Teen accounts never see ads.
 - **Sponsor ads** are chosen and approved by our team. We count how many times each one is shown and tapped, without recording who saw or tapped it. Tapping one opens the sponsor’s own website, which has its own privacy policy.
 - **Google AdSense** may fill an ad space when no sponsor is running. Google may use cookies and similar technology to show and measure ads; see Google’s policy at policies.google.com/technologies/ads, and choose ad personalization settings at adssettings.google.com. We never share your name, email, prayer requests, notes or deposits with advertisers.
 - **No ads** appear in prayer requests, the study book reader or your reflections.
