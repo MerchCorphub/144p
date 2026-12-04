@@ -197,6 +197,23 @@ html,body{width:100%;min-height:100%}
           <a href="{{ givingUrl }}" target="_blank" rel="noopener" style="border-radius:10px;min-height:44px;padding:0 16px;background:#D9A62B;color:#0B2257;font-size:15px;font-weight:700;text-decoration:none;display:flex;align-items:center">Give</a>
         </div>
       </sc-if>
+      <sc-if value="{{ showRemAsk }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#E8F5F3;border:1px solid #BFE2DC;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:10px;align-items:flex-start"><i class="icon-bell-ring" style="font-size:22px;color:#075D61"></i><div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:700">Never forget to log your time</span><span style="font-size:14px;line-height:1.45;color:#3F5260">Turn on reminders and we’ll nudge you in the evening only on days you haven’t logged anything yet.</span></div></div>
+          <div style="display:flex;gap:8px"><button onClick="{{ remAskOn }}" style="flex:1;border:none;border-radius:10px;min-height:46px;background:#075D61;color:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer">Turn on reminders</button><button onClick="{{ remAskLater }}" style="border:1px solid #CBD5DA;border-radius:10px;min-height:46px;padding:0 14px;background:#FFFFFF;color:#173344;font-size:14px;font-weight:600;cursor:pointer">Not now</button></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ adHomeOn }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FFFFFF;border:1px solid #E1E7EA;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#8A97A0">SPONSORED</span>
+          <sc-if value="{{ adHomeSp }}" hint-placeholder-val="{{ false }}"><button onClick="{{ adHomeOpen }}" style="border:none;background:transparent;padding:0;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center;color:#173344">
+            <sc-if value="{{ adHomeImg }}" hint-placeholder-val="{{ false }}"><img src="{{ adHomeImage }}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none"></sc-if>
+            <span style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1"><span style="font-size:15px;font-weight:700;line-height:1.3">{{ adHomeHeadline }}</span><span style="font-size:13px;color:#6A7A84;line-height:1.4">{{ adHomeBody }}</span><span style="font-size:13px;font-weight:700;color:#075D61">{{ adHomeCta }} ›</span></span>
+          </button></sc-if>
+          <sc-if value="{{ adHomeGs }}" hint-placeholder-val="{{ false }}"><ins class="adsbygoogle" style="display:block;min-height:90px" data-ad-client="{{ adHomeClient }}" data-ad-slot="{{ adHomeSlot }}" data-ad-format="auto" data-full-width-responsive="true"></ins></sc-if>
+          <span style="font-size:11px;color:#8A97A0">Ads help keep the app free. Members with the study book see no ads.</span>
+        </div>
+      </sc-if>
       <sc-if value="{{ showCheckin }}" hint-placeholder-val="{{ false }}">
         <div style="background:#FFFFFF;border:1px solid #F1D8A0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
           <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:700">{{ ciTitle }}</span><span style="font-size:13px;color:#6A7A84;display:flex;gap:6px;align-items:center"><i class="icon-lock"></i>Private. Only the time4god team sees this.</span></div>
@@ -405,6 +422,18 @@ html,body{width:100%;min-height:100%}
 
   <sc-if value="{{ isStatement }}" hint-placeholder-val="{{ false }}">
     <div data-screen-label="04 Statement" style="display:flex;flex-direction:column;gap:14px">
+      <sc-if value="{{ adStatementOn }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FFFFFF;border:1px solid #E1E7EA;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#8A97A0">SPONSORED</span>
+          <sc-if value="{{ adStatementSp }}" hint-placeholder-val="{{ false }}"><button onClick="{{ adStatementOpen }}" style="border:none;background:transparent;padding:0;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center;color:#173344">
+            <sc-if value="{{ adStatementImg }}" hint-placeholder-val="{{ false }}"><img src="{{ adStatementImage }}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none"></sc-if>
+            <span style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1"><span style="font-size:15px;font-weight:700;line-height:1.3">{{ adStatementHeadline }}</span><span style="font-size:13px;color:#6A7A84;line-height:1.4">{{ adStatementBody }}</span><span style="font-size:13px;font-weight:700;color:#075D61">{{ adStatementCta }} ›</span></span>
+          </button></sc-if>
+          <sc-if value="{{ adStatementGs }}" hint-placeholder-val="{{ false }}"><ins class="adsbygoogle" style="display:block;min-height:90px" data-ad-client="{{ adStatementClient }}" data-ad-slot="{{ adStatementSlot }}" data-ad-format="auto" data-full-width-responsive="true"></ins></sc-if>
+          <span style="font-size:11px;color:#8A97A0">Ads help keep the app free. Members with the study book see no ads.</span>
+        </div>
+      </sc-if>
+      
       <div data-noprint="" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#E8EEF0;border-radius:12px;padding:4px;gap:4px">
         <sc-for list="{{ periods }}" as="p" hint-placeholder-count="3">
           <button onClick="{{ p.pick }}" style="border:none;border-radius:9px;min-height:42px;font-size:14px;font-weight:600;cursor:pointer;background:{{ p.bg }};color:{{ p.fg }}">{{ p.name }}</button>
@@ -808,6 +837,14 @@ html,body{width:100%;min-height:100%}
     <div style="display:flex;flex-direction:column;gap:14px">
       <div style="background:#FFFFFF;border:1px solid #E1E7EA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px">
         <div style="display:flex;align-items:center;gap:12px">
+          <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Evening catch-up</span><span style="font-size:13px;color:#6A7A84">Only on days you haven’t logged any time yet</span></div>
+          <button onClick="{{ toggleCatchup }}" role="switch" aria-checked="{{ catchupOn }}" aria-label="Evening catch-up" style="flex:none;width:54px;height:32px;border-radius:999px;border:none;background:{{ catchBg }};cursor:pointer;padding:3px;display:flex;justify-content:{{ catchJustify }}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></button>
+        </div>
+        <sc-if value="{{ catchupOnB }}" hint-placeholder-val="{{ false }}"><label style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px">Catch-up time<input type="time" value="{{ catchTime }}" onChange="{{ onCatchTime }}" style="border:1px solid #CBD5DA;border-radius:10px;padding:10px 12px;font-size:16px;background:#FFFFFF;color:#173344"></label>
+          <span style="font-size:13px;color:#6A7A84;line-height:1.45">Sent as a phone notification, or by email if notifications aren’t allowed on this device.</span></sc-if>
+      </div>
+      <div style="background:#FFFFFF;border:1px solid #E1E7EA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:center;gap:12px">
           <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Daily reminder</span><span style="font-size:13px;color:#6A7A84">A gentle nudge: What will you give today?</span></div>
           <button onClick="{{ toggleReminder }}" role="switch" aria-checked="{{ reminderOn }}" aria-label="Daily reminder" style="flex:none;width:54px;height:32px;border-radius:999px;border:none;background:{{ remBg }};cursor:pointer;padding:3px;display:flex;justify-content:{{ remJustify }}"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></button>
         </div>
@@ -893,6 +930,17 @@ html,body{width:100%;min-height:100%}
 
   <sc-if value="{{ isListen }}" hint-placeholder-val="{{ false }}">
     <div data-screen-label="18 Listen" style="display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{ adListenOn }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FFFFFF;border:1px solid #E1E7EA;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#8A97A0">SPONSORED</span>
+          <sc-if value="{{ adListenSp }}" hint-placeholder-val="{{ false }}"><button onClick="{{ adListenOpen }}" style="border:none;background:transparent;padding:0;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center;color:#173344">
+            <sc-if value="{{ adListenImg }}" hint-placeholder-val="{{ false }}"><img src="{{ adListenImage }}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none"></sc-if>
+            <span style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1"><span style="font-size:15px;font-weight:700;line-height:1.3">{{ adListenHeadline }}</span><span style="font-size:13px;color:#6A7A84;line-height:1.4">{{ adListenBody }}</span><span style="font-size:13px;font-weight:700;color:#075D61">{{ adListenCta }} ›</span></span>
+          </button></sc-if>
+          <sc-if value="{{ adListenGs }}" hint-placeholder-val="{{ false }}"><ins class="adsbygoogle" style="display:block;min-height:90px" data-ad-client="{{ adListenClient }}" data-ad-slot="{{ adListenSlot }}" data-ad-format="auto" data-full-width-responsive="true"></ins></sc-if>
+          <span style="font-size:11px;color:#8A97A0">Ads help keep the app free. Members with the study book see no ads.</span>
+        </div>
+      </sc-if>
       <div style="font-size:15px;line-height:1.5;color:#3F5260">Talks from guest speakers and your church. Time you spend listening counts as <strong>Listening</strong> in your 144(P) Plan.</div>
       <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="background:#FBEAE7;color:#8A2E22;border-radius:12px;padding:12px 14px;font-size:14px">{{ err }}</div></sc-if>
       <sc-if value="{{ lsLoading }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#6A7A84">Loading…</div></sc-if>
@@ -1087,6 +1135,33 @@ html,body{width:100%;min-height:100%}
 </div>
 </sc-if>
 
+<sc-if value="{{ showQuickLog }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:30;background:rgba(10,20,35,.55);display:flex;align-items:flex-end;justify-content:center" role="dialog" aria-modal="true" aria-labelledby="qlT">
+    <div style="width:100%;max-width:520px;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;max-height:92vh;overflow:auto">
+      <div style="display:flex;flex-direction:column;gap:4px"><span id="qlT" style="font-size:20px;font-weight:700;color:#123C56">{{ qlTitle }}</span><span style="font-size:14px;color:#6A7A84;line-height:1.45">{{ qlSub }}</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <sc-for list="{{ qlCats }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="min-height:56px;border-radius:14px;border:2px solid {{ c.border }};background:{{ c.bg }};color:#173344;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 12px"><i class="{{ c.icon }}" style="font-size:20px;color:{{ c.color }}"></i>{{ c.name }}</button></sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:700">How many minutes?</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ qlMins }}" as="m" hint-placeholder-count="5"><button onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="min-width:58px;min-height:46px;border-radius:12px;border:1px solid {{ m.border }};background:{{ m.bg }};color:{{ m.fg }};font-size:15px;font-weight:700;cursor:pointer">{{ m.label }}</button></sc-for>
+          <input type="number" inputmode="numeric" min="1" max="1440" value="{{ qlCustom }}" onChange="{{ onQlCustom }}" placeholder="Other" aria-label="Other number of minutes" style="width:86px;border:1px solid #CBD5DA;border-radius:12px;padding:10px 12px;font-size:16px;background:#FFFFFF;color:#173344"></div></div>
+      <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="background:#FBEAE7;color:#8A2E22;border-radius:12px;padding:12px 14px;font-size:14px">{{ err }}</div></sc-if>
+      <button onClick="{{ qlSave }}" style="border:none;border-radius:14px;min-height:54px;background:#123C56;color:#FFFFFF;font-size:17px;font-weight:600;cursor:pointer">{{ qlSaveLabel }}</button>
+      <div style="display:flex;gap:8px"><button onClick="{{ qlMore }}" style="flex:1;border:1px solid #CBD5DA;border-radius:12px;min-height:46px;background:#FFFFFF;color:#173344;font-size:14px;font-weight:600;cursor:pointer">More options</button><button onClick="{{ qlLater }}" style="flex:1;border:1px solid #CBD5DA;border-radius:12px;min-height:46px;background:#FFFFFF;color:#173344;font-size:14px;font-weight:600;cursor:pointer">Not yet today</button></div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showTimerNudge }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:30;background:rgba(10,20,35,.55);display:flex;align-items:flex-end;justify-content:center" role="dialog" aria-modal="true" aria-labelledby="tnT">
+    <div style="width:100%;max-width:520px;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;max-height:92vh;overflow:auto">
+      <div style="display:flex;gap:12px;align-items:center"><i class="icon-timer" style="font-size:30px;color:#C98A0B"></i><div style="display:flex;flex-direction:column;gap:4px"><span id="tnT" style="font-size:19px;font-weight:700;color:#123C56">Is your timer still going?</span><span style="font-size:14px;color:#6A7A84">{{ tnSub }}</span></div></div>
+      <button onClick="{{ tnStop }}" style="border:none;border-radius:14px;min-height:54px;background:#123C56;color:#FFFFFF;font-size:16px;font-weight:600;cursor:pointer">Stop it and log my time</button>
+      <button onClick="{{ tnKeep }}" style="border:1px solid #CBD5DA;border-radius:14px;min-height:50px;background:#FFFFFF;color:#173344;font-size:16px;font-weight:600;cursor:pointer">I’m still going</button>
+    </div>
+  </div>
+</sc-if>
+
 <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
   <div role="status" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;max-width:440px;width:calc(100% - 32px);background:#173344;color:#FFFFFF;border-radius:12px;padding:13px 16px;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2)"><i class="icon-circle-check" style="color:#7FD6C8;font-size:18px"></i>{{ toast }}</div>
 </sc-if>
@@ -1241,7 +1316,7 @@ const HELP = {
   more: ['More', [H('Your account,', 'giving plan, reminders and privacy settings live here.'), H('The Book:', 'get the study book, read it, join your church, the Time4God Challenge, and the Leader Console for leaders.'), H('Help:', 'replay the 5-step tour from the ? on the home page.')]],
   account: ['My account', [H('Your name and email', 'are how your church leaders recognize you. Tap Save changes after editing.'), H('Church:', 'enter the code from your church leader and tap Join my church. A leader approves you, and you’ll see “Approved member.”'), H('Group:', 'your church leader places you in a group.'), H('Mobile phone (optional):', 'add it so friends who know your number can challenge you right in the app. Nobody sees your number, and we never text you.'), H('Family:', 'a paid membership includes free accounts for up to 2 teens (13 to 17). Tap Add a teen account.'), H('News and offers:', 'optional emails about new seasons, gift ideas and special prices. Turn them on or off here any time.')]],
   plan: ['My giving plan', [H('During weeks 1–12', 'the study book is your guide, one chapter a week.'), H('From week 13', 'write down how you intend to keep giving your 144 minutes, and save it here.')]],
-  notifications: ['Reminders', [H('Daily reminder:', 'a phone or computer notification at the time you pick, even when the app is closed. On iPhone, add the app to your Home Screen first.'), H('Email reminder:', 'the same reminder by email.'), H('Each reminder shows', 'yesterday’s minutes, your streak, this week’s chapter and how your challenge is going.'), H('Messages', 'from your church leaders arrive the same way.')]],
+  notifications: ['Reminders', [H('Evening catch-up:', 'sent only on days you haven’t logged any time, at the time you pick.'), H('Daily reminder:', 'a phone or computer notification at the time you pick, even when the app is closed. On iPhone, add the app to your Home Screen first.'), H('Email reminder:', 'the same reminder by email.'), H('Each reminder shows', 'yesterday’s minutes, your streak, this week’s chapter and how your challenge is going.'), H('Messages', 'from your church leaders arrive the same way.')]],
   privacy: ['Privacy and church view', [H('Your statement is yours.', 'Only you see your deposits, notes and balances.'), H('What leaders see:', 'your name, approval status, group, and minutes in challenges. Never your notes or reflections.')]],
   about: ['About The 144(P) Plan', [H('144 minutes a day', 'is a tithe of your time, 10% of each day, given to God.'), H('The plan', 'goes with the book What Will You Give Today? by C.P. Parker.')]],
   shorts: ['Shorts to share', [H('Share by text:', 'opens your phone’s share menu with a link to the short.'), H('When it ends:', 'the person sees a Join free button for the Time4God Challenge.'), H('Credit:', 'your link carries your code, so people who join from it are linked to you. The count shows at the top.')]],
@@ -1278,6 +1353,7 @@ class Component extends DCLogic {
     try { const st0 = new URLSearchParams(location.search).get('start'); if ((st0 === 'register' || st0 === 'signin') && this.state.screen === 'welcome') this.setState({ screen: st0, form: {} }); } catch (e) {}
     try { if (window.Cloud && Cloud.rpc) Cloud.rpc('public_pricing').then(p => this.setState({ pricing: p })).catch(() => {}); } catch (e) {}
     try { if (window.Cloud && Cloud.rpc) Cloud.rpc('public_reviews', { p_limit: 1 }).then(r => this.setState({ pubRating: r })).catch(() => {}); } catch (e) {}
+    try { if (new URLSearchParams(location.search).get('log') === '1') this.setState({ qlForce: true }); } catch (e) {}
     try { const q0 = new URLSearchParams(location.search), rf = q0.get('ref'), sh = q0.get('short'); if (rf || sh) localStorage.setItem('t4g-ref', JSON.stringify({ ref: rf || '', short: sh || '', at: Date.now() })); } catch (e) {}
     try { if (['#review', '#feedback', '#prayer'].includes(location.hash)) { this.pendingHash = location.hash.slice(1); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
     try { if (window.Cloud && Cloud.rpc) Cloud.rpc('public_contact').then(c => this.setState({ supportEmail: (c && c.support_email) || '' })).catch(() => {}); } catch (e) {}
@@ -1318,6 +1394,10 @@ class Component extends DCLogic {
     window.addEventListener('appinstalled', this.onInstalled);
   }
   componentDidUpdate() {
+    try { const ins = document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status]):not([data-t4g])');
+      if (ins.length) { const cl = ins[0].getAttribute('data-ad-client');
+        if (!document.getElementById('gads')) { const sc = document.createElement('script'); sc.id = 'gads'; sc.async = true; sc.crossOrigin = 'anonymous'; sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cl); document.head.appendChild(sc); }
+        ins.forEach(el => { el.setAttribute('data-t4g', '1'); (window.adsbygoogle = window.adsbygoogle || []).push({}); }); } } catch (e) {}
     if (this.lsPlay && this.state.screen !== 'listen') this.flushListen();
     try { sessionStorage.setItem(NAV_KEY, JSON.stringify({ screen: this.state.screen, stack: this.state.stack })); } catch (e) {}
     const u = this.me(), t = u && this.state.db.timers[u.id], running = !!(t && t.running);
@@ -1340,6 +1420,8 @@ class Component extends DCLogic {
       try { const f = await Cloud.rpc('my_family'); if (f) this.setState({ family: f }); } catch (e) {}
       try { const ph = await Cloud.rpc('my_phone'); this.setState({ phone: ph || '' }); } catch (e) {}
       try { if (localStorage.getItem('144p-news-optin') === '1') { await Cloud.rpc('set_my_news_email', { p_on: true }); localStorage.removeItem('144p-news-optin'); } } catch (e) {}
+      this.setState({ synced: true });
+      if (Date.now() - (this.adsAt || 0) > 20 * 60000) { this.adsAt = Date.now(); Promise.all(['home', 'statement', 'listen'].map(k => Cloud.rpc('ad_for_me', { p_placement: k }).catch(() => null))).then(([home, statement, listen]) => this.setState({ ads: { home, statement, listen } })); }
       try { const R0 = JSON.parse(localStorage.getItem('t4g-ref') || 'null'); if (R0) { if (Date.now() - (R0.at || 0) < 7 * 864e5) await Cloud.rpc('claim_referral', { p_ref: R0.ref || null, p_short: R0.short || null, p_seen_ms: R0.at || Date.now() }); localStorage.removeItem('t4g-ref'); } } catch (e) {}
       try { const sp = await Cloud.rpc('speakers_for_me'); this.setState({ talks: sp || [] }); } catch (e) {}
       try { const [po, gv] = await Promise.all([Cloud.rpc('my_prayer_options'), Cloud.rpc('my_church_giving').catch(() => null)]); this.setState({ prOpts: po, giving: gv }); } catch (e) {}
@@ -1861,6 +1943,50 @@ class Component extends DCLogic {
         { title: 'Feedback', items: [['Member Reviews', 'icon-star', () => this.leave('reviews.html')], ...(u.cloud && s.rvState && (s.rvState.review_open || s.rvState.review) ? [[s.rvState.review ? 'My Review' : 'Write a Review', 'icon-message-square-heart', () => this.openReviewish('review')]] : []), ['Tell Us How to Improve', 'icon-lightbulb', () => this.go('feedback', { fb: s.fb || '' })]] },
       ].map(g => ({ title: g.title, items: g.items.map(([label, icon, open]) => ({ label, icon, open })) })),
       openAccount: () => this.go('account', { acct: null }), signOut: () => this.signOut(),
+      // ---- quick log, timer nudge, reminder ask, ads ----
+      ...(() => {
+        const today = ymd(new Date()), hasToday = deps.some(d => d.date === today), Q = s.qld || {}, tmr = db.timers[u.id];
+        let dis = false, tdis = false, rdis = false; try { dis = !!localStorage.getItem('t4g-ql-' + u.id + '-' + today); tdis = tmr && localStorage.getItem('t4g-tn-' + u.id) === String(tmr.startedAt); rdis = Date.now() - Number(localStorage.getItem('t4g-ra-' + u.id) || 0) < 14 * 864e5; } catch (e) {}
+        const ready = !u.cloud || s.synced, hr = new Date().getHours();
+        const timerLong = !!(tmr && tmr.running && this.timerElapsed(tmr) > 2 * 3600e3);
+        const showTN = timerLong && !tdis && scr === 'home';
+        const showQL = !showTN && !tmr && ready && (s.qlForce || (scr === 'home' && !hasToday && !dis && hr >= 11 && !(scr === 'home' && !s.tourHidden && !tourOff())));
+        const cat = Q.cat || null, mins = Q.custom ? parseInt(Q.custom, 10) : (Q.min || null);
+        const setQ = x => this.setState(st => ({ qld: { ...(st.qld || {}), ...x }, err: '' }));
+        const closeQL = () => { try { localStorage.setItem('t4g-ql-' + u.id + '-' + today, '1'); } catch (e) {} this.setState({ qld: null, qlForce: false, err: '' }); };
+        const pr = db.prefs[u.id] || {};
+        const A = s.ads || {}, adB = (k, a) => { const sp = a && a.sponsor, gs = a && a.adsense;
+          return { ['ad' + k + 'On']: !!(sp || gs), ['ad' + k + 'Sp']: !!sp, ['ad' + k + 'Gs']: !!gs && !sp, ['ad' + k + 'Img']: !!(sp && sp.image), ['ad' + k + 'Image']: sp ? sp.image || '' : '',
+            ['ad' + k + 'Headline']: sp ? sp.headline : '', ['ad' + k + 'Body']: sp ? (sp.body || sp.name) : '', ['ad' + k + 'Cta']: sp ? sp.cta || 'Learn more' : '',
+            ['ad' + k + 'Client']: gs ? gs.client : '', ['ad' + k + 'Slot']: gs ? gs.slot : '',
+            ['ad' + k + 'Open']: () => { if (!sp) return; try { Cloud.rpc('ad_click', { p_id: sp.id }); } catch (e) {} if (sp.link) window.open(sp.link, '_blank', 'noopener'); } }; };
+        return {
+          ...adB('Home', scr === 'home' ? A.home : null), ...adB('Statement', A.statement), ...adB('Listen', A.listen),
+          showQuickLog: showQL, qlTitle: s.qlForce ? 'Log the time you gave today' : 'Did you give God time today?',
+          qlSub: 'Tap how you spent it and how long. It takes five seconds.',
+          qlCats: CATS.map(c => ({ name: c.name, icon: c.icon, color: c.color, on: cat === c.k ? 'true' : 'false', border: cat === c.k ? c.color : '#E1E7EA', bg: cat === c.k ? c.tint : '#FFFFFF', pick: () => setQ({ cat: c.k }) })),
+          qlMins: [15, 30, 45, 60, 90].map(m => { const on = !Q.custom && Q.min === m; return { label: m >= 60 ? (m / 60) + ' hr' + (m > 60 ? 's' : '') : m + 'm', on: on ? 'true' : 'false', border: on ? '#123C56' : '#CBD5DA', bg: on ? '#123C56' : '#FFFFFF', fg: on ? '#FFFFFF' : '#173344', pick: () => setQ({ min: m, custom: '' }) }; }),
+          qlCustom: Q.custom || '', onQlCustom: e => setQ({ custom: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) }),
+          qlSaveLabel: cat && mins ? 'Deposit ' + mins + ' min of ' + CAT[cat].name : 'Deposit my time',
+          qlSave: () => { if (!cat) return this.fail('Tap how you gave the time.'); if (!(mins > 0)) return this.fail('Pick or type the minutes.'); if (mins > 1440) return this.fail('A single deposit can be up to 1,440 minutes.');
+            this.commit(x => { const dd = { ...mkDep(u.id, today, cat, mins, nowHM(), ''), source: 'manual', createdAt: Date.now(), clientKey: uid() }; x.deposits.push(dd); this.audit(x, 'deposit.created', 'deposit', dd.id); });
+            closeQL(); this.flash(mins + ' min of ' + CAT[cat].name + ' deposited. Well done!'); },
+          qlMore: () => { closeQL(); this.openDeposit(); }, qlLater: closeQL,
+          showTimerNudge: showTN, tnSub: tmr ? 'Your ' + (CAT[tmr.category] ? CAT[tmr.category].name : '') + ' timer has been running for ' + Math.floor(this.timerElapsed(tmr) / 3600e3) + ' hr ' + Math.floor(this.timerElapsed(tmr) % 3600e3 / 60000) + ' min.' : '',
+          tnKeep: () => { try { localStorage.setItem('t4g-tn-' + u.id, String(tmr.startedAt)); } catch (e) {} this.forceUpdate(); },
+          tnStop: () => { try { localStorage.setItem('t4g-tn-' + u.id, String(tmr.startedAt)); } catch (e) {} this.openDeposit(); },
+          showRemAsk: u.cloud && scr === 'home' && !pr.reminder && !pr.emailReminder && !pr.catchup && !rdis && !showQL,
+          remAskOn: async () => { let push = false; try { await Cloud.enablePush(); push = true; } catch (e) {}
+            this.commit(x => { x.prefs[u.id] = { ...(x.prefs[u.id] || { time: '07:00' }), catchup: true, catchupTime: (x.prefs[u.id] || {}).catchupTime || '20:00', tz: Intl.DateTimeFormat().resolvedOptions().timeZone }; });
+            this.flash(push ? 'Reminders on. We’ll nudge you at 8 pm on days you haven’t logged.' : 'Reminders on. We’ll email you at 8 pm on days you haven’t logged.'); },
+          remAskLater: () => { try { localStorage.setItem('t4g-ra-' + u.id, String(Date.now())); } catch (e) {} this.forceUpdate(); },
+          catchupOn: pr.catchup ? 'true' : 'false', catchupOnB: !!pr.catchup, catchBg: pr.catchup ? '#075D61' : '#CBD5DA', catchJustify: pr.catchup ? 'flex-end' : 'flex-start', catchTime: pr.catchupTime || '20:00',
+          toggleCatchup: async () => { const on = !pr.catchup; let push = false; if (on && u.cloud) { try { await Cloud.enablePush(); push = true; } catch (e) {} }
+            this.commit(x => { x.prefs[u.id] = { ...(x.prefs[u.id] || { time: '07:00' }), catchup: on, catchupTime: pr.catchupTime || '20:00', tz: Intl.DateTimeFormat().resolvedOptions().timeZone }; });
+            this.flash(!on ? 'Evening catch-up off.' : push ? 'Evening catch-up on (phone notification).' : 'Evening catch-up on. We’ll email you, since notifications aren’t allowed here.'); },
+          onCatchTime: e => this.commit(x => { x.prefs[u.id] = { ...(x.prefs[u.id] || {}), catchupTime: e.target.value || '20:00' }; }),
+        };
+      })(),
       // ---- shorts to share ----
       ...(() => { const S = s.shorts;
         return { shLoading: scr === 'shorts' && !S, shEmpty: !!S && !(S.items || []).length,
