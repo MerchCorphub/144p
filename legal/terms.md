@@ -140,6 +140,11 @@ The Service offers Christian encouragement, Scripture and study material. It doe
 - You are not paid for reviews, no review is required, and we may decline, hide or remove any review. Reviews reflect individual experiences, not promised results.
 - **Feedback.** Notes you send from "Tell Us How to Improve" are private to our team. If you share ideas or suggestions, we may use them to improve the Service without owing you anything for them.
 
+## 15C. Ads and sponsors
+
+- Free accounts may see sponsor ads and, where turned on, ads from Google. Paid and church-license members do not.
+- Sponsors are responsible for their own offers, products and websites. An ad in the app is not an endorsement by Merch Corporation.
+
 ## 15B. Speaker talks
 
 - Church leaders and our team may add recorded talks. Whoever adds a talk confirms they have the right to share it, including any music or other material in it, and must upload a release signed by the speaker. Talks appear only after our team approves them.

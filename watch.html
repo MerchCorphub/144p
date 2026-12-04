@@ -56,6 +56,7 @@
   <a class="pill gold big" id="joinEnd" href="./?start=register">Join the Time4God Challenge, free</a>
   <button class="pill ghost big" id="again" type="button">↺ Watch again</button>
   <a href="./?start=signin" style="color:#DCE7ED;font-size:14px">Already a member? Sign in</a>
+  <a id="spon" hidden target="_blank" rel="noopener" style="display:flex;gap:10px;align-items:center;width:100%;max-width:360px;background:#ffffff14;border:1px solid #ffffff33;border-radius:12px;padding:10px;color:#fff;text-decoration:none;text-align:left"></a>
   <div id="moreWrap" hidden style="width:100%;max-width:520px;margin-top:10px;text-align:left"><div style="font-size:13px;font-weight:700;color:#F2C94C;margin-bottom:6px">MORE SHORTS</div><div class="more" id="more"></div></div>
 </section>
 <script>
@@ -87,6 +88,10 @@
   v.onclick = () => { if (v.muted) { v.muted = false; snd.hidden = true; } else if (v.paused) v.play(); else v.pause(); };
   v.onended = () => { end.hidden = false; snd.hidden = true; document.getElementById('joinEnd').focus(); };
   document.getElementById('again').onclick = () => { end.hidden = true; v.currentTime = 0; v.muted = false; v.play(); };
+  try { const ad = await Cloud.rpc('public_ad', { p_placement: 'shorts' }); const sp = ad && ad.sponsor;
+    if (sp) { const a = document.getElementById('spon'); a.hidden = false; if (sp.link) a.href = sp.link; else a.removeAttribute('href');
+      a.innerHTML = `${sp.image ? `<img src="${esc(sp.image)}" alt="" width="52" height="52" style="border-radius:8px;object-fit:cover;flex:none">` : ''}<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:10px;font-weight:700;letter-spacing:.08em;color:#F2C94C">SPONSORED</span><span style="font-size:14px;font-weight:700">${esc(sp.headline)}</span><span style="font-size:12px;color:#DCE7ED">${esc(sp.body || sp.name)} · ${esc(sp.cta || 'Learn more')} ›</span></span>`;
+      a.onclick = () => { try { Cloud.rpc('ad_click', { p_id: sp.id }); } catch (e) {} }; } } catch (e) {}
   if (d.more && d.more.length) { document.getElementById('moreWrap').hidden = false;
     document.getElementById('more').innerHTML = d.more.map(m => `<a href="watch.html?v=${encodeURIComponent(m.slug)}${ref ? '&r=' + encodeURIComponent(ref) : ''}"><div class="th" style="${m.poster ? `background-image:url('${esc(m.poster)}')` : ''}">${m.poster ? '' : '▶'}</div>${esc(m.title)}</a>`).join(''); }
 })();

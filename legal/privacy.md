@@ -19,6 +19,7 @@ This Privacy Policy explains how **Merch Corporation** ("we," "us" or "our") col
 - **Book keys:** the key you enter and the answer to the book check question.
 - **Invitations:** when you or an administrator invite someone (for example, a guest seat, trial pass or family teen account), the name, email address and note entered for that person.
 - **Family links:** which parent account a teen account is linked to, and when it was linked.
+- **Reminders:** your reminder choices (daily reminder, evening catch-up and their times). The evening catch-up checks whether you logged any time that day so it only reminds you when you haven’t.
 - **Shared shorts and invitations:** if you join from a short someone shared, we record which short it was and who shared it. The person who shared it sees only how many people joined from their links, not who. When you share, your link includes a short code that shows your first name to the person who opens it. We count how many times each short is watched, without identifying viewers.
 - **Speaker talks:** which talks you open and how many minutes you listen (these minutes are also added to your Listening deposits). For leaders who add talks: the recording or link, speaker name, photo and bio, and the signed speaker release you upload, which only you and our team can open.
 - **Prayer requests:** what you write, who you share it with (your group, church, sponsor or all members), whether you marked it urgent or hid your name, when you mark it answered and any praise report, which requests you prayed for and for how long, and reports you send about a request.
@@ -58,6 +59,13 @@ Belonging to a church, taking part in a faith study or recording time spent in p
 - **People you choose** to share with (where the app lets you share a summary) see only what you choose to share.
 - **Your phone number** is never shown to other members. A member who already knows your number can enter it to send you a challenge; we only tell them whether it reached a member, never who. We do not send text messages to it.
 - **Platform administrators** at Merch Corporation can see account, membership, purchase and invoice information to run the Service and help you.
+
+## 4A. Ads
+
+- **Who sees ads:** only free adult accounts. Members with a paid seat or a church license, church leaders, and teen accounts never see ads.
+- **Sponsor ads** are chosen and approved by our team. We count how many times each one is shown and tapped, without recording who saw or tapped it. Tapping one opens the sponsor’s own website, which has its own privacy policy.
+- **Google AdSense** may fill an ad space when no sponsor is running. Google may use cookies and similar technology to show and measure ads; see Google’s policy at policies.google.com/technologies/ads, and choose ad personalization settings at adssettings.google.com. We never share your name, email, prayer requests, notes or deposits with advertisers.
+- **No ads** appear in prayer requests, the study book reader or your reflections.
 
 ## 5A. Prayer requests
 
